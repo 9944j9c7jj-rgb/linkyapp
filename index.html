@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Linky</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+:root {
+  --g1:#7C3AED; --g2:#6D28D9; --g3:#5B21B6;
+  --glow:rgba(124,58,237,0.12);
+  --bg:#F5F7F5; --card:#fff; --text:#0D1B0F; --sub:#5A7060;
+  --border:#E2EDE4; --nav:#fff;
+  --radius:18px; --nav-h:62px; --tab-h:66px;
+  --shadow:0 2px 18px rgba(0,0,0,0.07);
+}
+[data-theme=dark]{
+  --bg:#0A0F0B; --card:#131A14; --text:#EDF5EE; --sub:#7A9B82;
+  --border:#1E2B1F; --nav:#111811;
+  --shadow:0 2px 18px rgba(0,0,0,0.4);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .2s,color .2s;}
+#app{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;position:relative;}
+
+/* TOPBAR */
+.topbar{height:var(--nav-h);background:var(--nav);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:10px;position:sticky;top:0;z-index:200;backdrop-filter:blur(12px);}
+.tbar-logo{font-size:24px;font-weight:700;color:var(--g1);letter-spacing:-1px;flex:1;}
+.tbar-ico{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:19px;transition:background .15s;}
+.tbar-ico:hover{background:var(--glow);}
+
+/* STORY RING */
+.story-ring{width:42px;height:42px;border-radius:50%;padding:2.5px;background:linear-gradient(135deg,#7C3AED,#A78BFA,#C4B5FD);cursor:pointer;flex-shrink:0;}
+.story-ring-inner{width:100%;height:100%;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:14px;font-weight:700;color:var(--g1);}
+.story-ring-inner img{width:100%;height:100%;border-radius:50%;object-fit:cover;}
+
+/* PAGES */
+.page{display:none;flex:1;overflow-y:auto;padding-bottom:calc(var(--tab-h)+16px);}
+.page.active{display:block;animation:fadeUp .2s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* BOTTOM NAV */
+.bottomnav{height:var(--tab-h);background:var(--nav);border-top:1px solid var(--border);display:flex;align-items:center;padding:0 4px;position:sticky;bottom:0;z-index:200;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:8px 2px;border-radius:14px;transition:all .15s;position:relative;user-select:none;}
+.nav-item:hover,.nav-item.active{background:var(--glow);}
+.nav-item.active .nav-ico,.nav-item.active .nav-lbl{color:var(--g1);}
+.nav-ico{font-size:22px;color:var(--sub);transition:color .15s;}
+.nav-lbl{font-size:10px;color:var(--sub);transition:color .15s;font-weight:500;}
+.nav-dot{position:absolute;top:6px;right:10px;width:8px;height:8px;border-radius:50%;background:#ff3b30;border:2px solid var(--nav);}
+
+/* CARDS */
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin:10px 12px;box-shadow:var(--shadow);}
+.sec-label{font-size:12px;font-weight:600;color:var(--sub);padding:14px 16px 4px;letter-spacing:.04em;text-transform:uppercase;}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;}
+.bg-green{background:#EDE9FE;color:#5B21B6;} .bg-amber{background:#fef9c3;color:#854d0e;} .bg-red{background:#fee2e2;color:#991b1b;} .bg-gray{background:var(--border);color:var(--sub);}
+[data-theme=dark] .bg-green{background:#14532d;color:#C4B5FD;} [data-theme=dark] .bg-amber{background:#713f12;color:#fde68a;} [data-theme=dark] .bg-red{background:#7f1d1d;color:#fca5a5;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;padding:10px 20px;border-radius:14px;border:none;cursor:pointer;transition:all .15s;}
+.btn-primary{background:var(--g1);color:#fff;} .btn-primary:hover{background:var(--g2);transform:translateY(-1px);}
+.btn-outline{background:transparent;color:var(--g1);border:1.5px solid var(--g1);} .btn-outline:hover{background:var(--glow);}
+.btn-sm{font-size:12px;padding:7px 13px;border-radius:10px;}
+.btn-full{width:100%;}
+.btn-ghost{background:var(--bg);color:var(--text);border:1px solid var(--border);} .btn-ghost:hover{border-color:var(--g1);}
+
+/* ── LOGIN ── */
+#login-page{display:none;flex-direction:column;min-height:100vh;background:var(--bg);}
+#login-page.visible{display:flex;}
+.login-hero{background:linear-gradient(160deg,#4C1D95 0%,#7C3AED 60%,#A78BFA 100%);padding:52px 24px 40px;color:#fff;text-align:center;}
+.login-logo-big{font-size:56px;font-weight:700;letter-spacing:-2px;margin-bottom:6px;}
+.login-tag{font-size:15px;opacity:.85;line-height:1.5;}
+.login-form{background:var(--card);border-radius:24px 24px 0 0;padding:28px 22px 40px;flex:1;}
+.login-tabs{display:flex;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:20px;}
+.login-tab{flex:1;text-align:center;padding:8px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;color:var(--sub);transition:all .15s;}
+.login-tab.active{background:var(--card);color:var(--g1);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.1);}
+.field{margin-bottom:14px;}
+.field label{font-size:11px;font-weight:600;color:var(--sub);display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;}
+.field input,.field select{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:12px;font-family:'Inter',sans-serif;font-size:14px;outline:none;transition:border-color .15s;background:var(--bg);color:var(--text);}
+.field input:focus,.field select:focus{border-color:var(--g1);background:var(--card);}
+.social-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;border:1.5px solid var(--border);border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;background:var(--card);color:var(--text);margin-bottom:10px;transition:border-color .15s;}
+.social-btn:hover{border-color:var(--g1);}
+.or-divider{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--sub);font-size:13px;}
+.or-divider::before,.or-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── STORIES ── */
+.stories-wrap{display:flex;gap:14px;padding:14px 14px 6px;overflow-x:auto;scrollbar-width:none;}
+.stories-wrap::-webkit-scrollbar{display:none;}
+.story-item{display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0;cursor:pointer;}
+.s-ring{width:62px;height:62px;border-radius:50%;padding:2.5px;background:linear-gradient(135deg,#7C3AED,#A78BFA,#C4B5FD);}
+.s-ring.seen{background:var(--border);}
+.s-inner{width:100%;height:100%;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--g1);overflow:hidden;border:2px solid var(--card);}
+.s-label{font-size:11px;color:var(--sub);max-width:60px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.s-add{width:62px;height:62px;border-radius:50%;background:var(--glow);border:2px dashed var(--g1);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--g1);cursor:pointer;}
+
+/* ── POST ── */
+.post{background:var(--card);margin:6px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.post-head{display:flex;align-items:center;gap:10px;padding:12px 14px 0;}
+.post-av-wrap{position:relative;}
+.post-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0;}
+.post-av.has-story{outline:2.5px solid var(--g1);outline-offset:2px;}
+.post-meta{flex:1;}
+.post-author{font-size:14px;font-weight:600;display:flex;align-items:center;gap:5px;}
+.post-time{font-size:11px;color:var(--sub);}
+.post-menu{font-size:20px;color:var(--sub);cursor:pointer;padding:4px 8px;}
+.post-text{font-size:14px;line-height:1.6;padding:10px 14px;}
+.post-img{width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:48px;}
+.post-img-placeholder{width:100%;aspect-ratio:4/3;background:linear-gradient(135deg,#EDE9FE,#DDD6FE);display:flex;align-items:center;justify-content:center;font-size:56px;}
+.post-actions{display:flex;align-items:center;gap:0;padding:2px 6px;}
+.post-act{display:flex;align-items:center;gap:5px;padding:10px 10px;font-size:13px;color:var(--sub);cursor:pointer;border-radius:10px;transition:all .15s;border:none;background:none;font-family:'Inter',sans-serif;}
+.post-act:hover{color:var(--g1);background:var(--glow);}
+.post-act.liked{color:#ff3b30;}
+.post-act.saved{color:var(--g1);}
+.post-likes{font-size:13px;font-weight:600;padding:0 14px 4px;}
+.post-caption{padding:2px 14px 12px;font-size:13px;line-height:1.5;}
+.post-caption span{font-weight:600;}
+
+/* premium badge */
+.prem-ico{font-size:13px;animation:glitter 2s infinite;}
+@keyframes glitter{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── EXPLORE ── */
+.explore-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:0 0 8px;}
+.ex-item{aspect-ratio:1;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:36px;cursor:pointer;overflow:hidden;position:relative;}
+.ex-item:nth-child(3n+1){grid-column:span 2;aspect-ratio:2/1;}
+.ex-tag{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,.5);color:#fff;font-size:11px;padding:3px 8px;border-radius:20px;}
+
+/* ── SCHEDULE ── */
+.week-scroll{display:flex;gap:8px;padding:12px 14px 6px;overflow-x:auto;scrollbar-width:none;}
+.week-scroll::-webkit-scrollbar{display:none;}
+.day-chip{flex-shrink:0;display:flex;flex-direction:column;align-items:center;padding:8px 14px;border-radius:14px;cursor:pointer;transition:all .15s;min-width:52px;}
+.day-chip.active{background:var(--g1);color:#fff;}
+.day-chip:not(.active):hover{background:var(--glow);}
+.day-chip .dn{font-size:10px;font-weight:500;opacity:.7;}
+.day-chip .dd{font-size:19px;font-weight:700;}
+.day-chip:not(.active) .dd{color:var(--text);}
+.day-chip:not(.active) .dn{color:var(--sub);}
+.lesson-wrap{padding:0 14px;}
+.lesson-row{display:flex;gap:12px;margin-bottom:10px;align-items:flex-start;}
+.l-time{min-width:46px;font-size:12px;color:var(--sub);font-weight:500;padding-top:3px;}
+.l-dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.l-body{flex:1;background:var(--card);border-radius:14px;padding:11px 14px;box-shadow:var(--shadow);}
+.l-name{font-size:14px;font-weight:600;}
+.l-meta{font-size:12px;color:var(--sub);margin-top:2px;}
+.exam-row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:13px 15px;margin:8px 14px;box-shadow:var(--shadow);cursor:pointer;}
+.ex-date{min-width:46px;height:50px;border-radius:12px;background:var(--glow);display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ex-d{font-size:19px;font-weight:700;color:var(--g1);line-height:1;}
+.ex-m{font-size:11px;color:var(--g1);font-weight:500;}
+
+/* ── MESSAGES ── */
+.chat-list-item{display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .12s;}
+.chat-list-item:hover{background:var(--glow);}
+.chat-av{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0;position:relative;}
+.online-dot{position:absolute;bottom:1px;right:1px;width:12px;height:12px;border-radius:50%;background:var(--g1);border:2px solid var(--card);}
+.chat-info{flex:1;}
+.chat-name{font-size:14px;font-weight:600;}
+.chat-preview{font-size:13px;color:var(--sub);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px;}
+.chat-time{font-size:11px;color:var(--sub);}
+.unread-badge{background:var(--g1);color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px;}
+
+/* ── CHAT WINDOW ── */
+#chat-window{display:none;position:fixed;inset:0;background:var(--bg);z-index:300;max-width:430px;left:50%;transform:translateX(-50%);flex-direction:column;}
+#chat-window.open{display:flex;}
+.chat-top{height:var(--nav-h);background:var(--nav);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 14px;gap:10px;}
+.chat-messages{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:8px;}
+.msg{max-width:72%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.5;}
+.msg-in{background:var(--card);border-radius:18px 18px 18px 4px;align-self:flex-start;box-shadow:var(--shadow);}
+.msg-out{background:var(--g1);color:#fff;border-radius:18px 18px 4px 18px;align-self:flex-end;}
+.msg-time{font-size:10px;opacity:.6;margin-top:4px;text-align:right;}
+.chat-input-bar{padding:10px 14px 20px;background:var(--nav);border-top:1px solid var(--border);display:flex;gap:10px;align-items:center;}
+.chat-input{flex:1;padding:10px 16px;border:1.5px solid var(--border);border-radius:24px;font-family:'Inter',sans-serif;font-size:14px;outline:none;background:var(--bg);color:var(--text);}
+.chat-input:focus{border-color:var(--g1);}
+.send-btn{width:42px;height:42px;border-radius:50%;background:var(--g1);border:none;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* ── PROFILE ── */
+.profile-header{background:var(--card);border-bottom:1px solid var(--border);}
+.profile-cover{height:90px;background:linear-gradient(135deg,#5B21B6,#7C3AED,#A78BFA);}
+.profile-info{padding:0 16px 16px;position:relative;}
+.profile-av-big-wrap{position:absolute;top:-38px;left:16px;width:76px;height:76px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#7C3AED,#A78BFA);}
+.profile-av-big{width:100%;height:100%;border-radius:50%;background:var(--g1);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#fff;border:3px solid var(--card);}
+.profile-actions{display:flex;justify-content:flex-end;padding-top:10px;gap:8px;}
+.profile-name-row{margin-top:42px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.profile-pname{font-size:19px;font-weight:700;}
+.profile-uni{font-size:13px;color:var(--sub);margin-top:2px;}
+.profile-bio{font-size:14px;line-height:1.55;margin-top:8px;}
+.profile-stats{display:flex;gap:0;margin-top:16px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.pstat{flex:1;text-align:center;padding:12px 4px;cursor:pointer;}
+.pstat:not(:last-child){border-right:1px solid var(--border);}
+.pstat-n{font-size:18px;font-weight:700;}
+.pstat-l{font-size:12px;color:var(--sub);}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;}
+.pg-item{aspect-ratio:1;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;}
+
+/* ── RATING ── */
+.rating-hero{background:linear-gradient(135deg,#5B21B6,#7C3AED);padding:20px 16px 16px;color:#fff;}
+.rating-hero h3{font-size:18px;font-weight:700;}
+.rating-hero p{font-size:13px;opacity:.85;margin-top:4px;}
+.rating-timer{display:flex;align-items:center;gap:8px;margin-top:12px;background:rgba(255,255,255,.15);border-radius:12px;padding:8px 14px;font-size:13px;}
+.rank-item{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--border);cursor:pointer;}
+.rank-num{font-size:16px;font-weight:700;min-width:28px;text-align:center;}
+.rank-av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;}
+.rank-info{flex:1;}
+.rank-name{font-size:14px;font-weight:600;}
+.rank-pts{font-size:12px;color:var(--sub);}
+.rank-prize{font-size:20px;}
+
+/* ── STAROSTA ── */
+.starosta-hero{background:linear-gradient(135deg,#854d0e,#d97706);padding:16px;color:#fff;margin:10px 14px;border-radius:var(--radius);}
+.teacher-row{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;}
+.teacher-row:hover{background:var(--glow);}
+.teacher-row:first-child{border-radius:var(--radius) var(--radius) 0 0;}
+.teacher-row:last-child{border-radius:0 0 var(--radius) var(--radius);border-bottom:none;}
+.t-av{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;}
+
+/* ── NOTIFICATIONS PAGE ── */
+.notif-item{display:flex;align-items:flex-start;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;}
+.notif-item:hover{background:var(--glow);}
+.notif-item.unread{border-left:3px solid var(--g1);}
+.notif-ico{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+.notif-txt{font-size:13px;line-height:1.5;}
+.notif-time{font-size:11px;color:var(--sub);margin-top:3px;}
+
+/* ── SEARCH ── */
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:10px 14px;margin:12px 14px 6px;}
+.search-bar input{flex:1;border:none;outline:none;font-family:'Inter',sans-serif;font-size:14px;background:transparent;color:var(--text);}
+.user-row{display:flex;align-items:center;gap:12px;padding:11px 16px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .12s;}
+.user-row:hover{background:var(--glow);}
+.u-av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;}
+.u-name{font-size:14px;font-weight:600;}
+.u-sub{font-size:12px;color:var(--sub);}
+
+/* ── MODAL ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400;align-items:flex-end;justify-content:center;max-width:430px;left:50%;transform:translateX(-50%);}
+.overlay.open{display:flex;}
+.sheet{background:var(--card);border-radius:24px 24px 0 0;padding:20px 20px 36px;width:100%;max-height:85vh;overflow-y:auto;}
+.sheet-handle{width:36px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 18px;}
+.sheet-title{font-size:18px;font-weight:700;margin-bottom:16px;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%) translateY(16px);background:rgba(0,0,0,.85);color:#fff;padding:10px 20px;border-radius:22px;font-size:13px;font-weight:500;opacity:0;transition:all .25s;z-index:999;pointer-events:none;white-space:nowrap;}
+[data-theme=dark] .toast{background:rgba(255,255,255,.9);color:#0D1B0F;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* PREMIUM MODAL BENEFITS */
+.prem-benefit{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--bg);border-radius:12px;margin-bottom:8px;}
+.prem-benefit span{font-size:13px;}
+
+/* TODO */
+.todo-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.todo-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+.todo-check.done{background:var(--g1);border-color:var(--g1);color:#fff;}
+.todo-text{font-size:14px;flex:1;}
+.todo-text.done{text-decoration:line-through;color:var(--sub);}
+
+/* THEME TOGGLE */
+.theme-toggle{position:relative;width:46px;height:26px;cursor:pointer;}
+.theme-toggle input{opacity:0;width:0;height:0;}
+.tt-slider{position:absolute;inset:0;background:var(--border);border-radius:13px;transition:.3s;}
+.tt-slider:before{content:'';position:absolute;width:20px;height:20px;left:3px;top:3px;background:white;border-radius:50%;transition:.3s;}
+input:checked + .tt-slider{background:var(--g1);}
+input:checked + .tt-slider:before{transform:translateX(20px);}
+
+/* ── STREAK / DAILY ── */
+.streak-card{margin:10px 12px 4px;background:linear-gradient(135deg,#f97316,#fbbf24);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;color:#fff;box-shadow:var(--shadow);}
+.streak-fire{font-size:30px;}
+.streak-info{flex:1;}
+.streak-title{font-size:14px;font-weight:700;}
+.streak-sub{font-size:12px;opacity:.9;margin-top:2px;}
+.streak-claim{background:rgba(255,255,255,.25);border:none;color:#fff;font-size:12px;font-weight:700;padding:8px 12px;border-radius:10px;cursor:pointer;flex-shrink:0;}
+.streak-days{display:flex;gap:6px;margin-top:14px;}
+.streak-day{flex:1;text-align:center;padding:10px 2px;border-radius:10px;background:var(--bg);font-size:11px;color:var(--sub);font-weight:600;}
+.streak-day.done{background:var(--g1);color:#fff;}
+.streak-day.today{outline:2px solid var(--g1);outline-offset:2px;}
+
+/* ── SEGMENTED TABS ── */
+.seg-tabs{display:flex;gap:6px;padding:10px 14px 4px;overflow-x:auto;scrollbar-width:none;}
+.seg-tabs::-webkit-scrollbar{display:none;}
+.seg-tab{flex-shrink:0;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;color:var(--sub);background:var(--card);border:1px solid var(--border);cursor:pointer;transition:all .15s;white-space:nowrap;}
+.seg-tab.active{background:var(--g1);color:#fff;border-color:var(--g1);}
+
+/* ── PINNED / RECEIPTS ── */
+.pinned-strip{display:flex;align-items:center;gap:6px;padding:9px 14px 0;font-size:11px;font-weight:700;color:#d97706;text-transform:uppercase;letter-spacing:.04em;}
+.read-receipt{font-size:11px;color:var(--sub);padding:0 14px 10px;display:flex;align-items:center;gap:4px;cursor:pointer;}
+.read-receipt:hover{color:var(--g1);}
+
+/* ── PROGRESS ── */
+.progress-track{height:8px;background:var(--border);border-radius:6px;overflow:hidden;margin-top:8px;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--g1),#A78BFA);border-radius:6px;transition:width .4s;}
+
+/* ── ATTENDANCE ── */
+.att-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px;margin:14px 0;}
+.att-cell{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;}
+.att-av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;border:3px solid transparent;transition:all .15s;opacity:.4;}
+.att-cell.present .att-av{opacity:1;border-color:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.25);}
+.att-name{font-size:10px;color:var(--sub);text-align:center;max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* ── POLL ── */
+.poll-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:13px 15px;margin:0 14px 10px;}
+.poll-q{font-size:14px;font-weight:600;margin-bottom:10px;}
+.poll-opt{position:relative;border:1px solid var(--border);border-radius:10px;padding:9px 12px;margin-bottom:7px;cursor:pointer;overflow:hidden;font-size:13px;}
+.poll-opt-fill{position:absolute;left:0;top:0;bottom:0;background:var(--glow);z-index:0;transition:width .4s;}
+.poll-opt-label{position:relative;z-index:1;display:flex;justify-content:space-between;}
+.poll-meta{font-size:11px;color:var(--sub);margin-top:2px;}
+
+/* ── ACTIVITY ── */
+.activity-row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--border);}
+.act-status{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* ── MARKET / BOARD ── */
+.mk-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;margin:0 14px 10px;display:flex;gap:12px;align-items:center;cursor:pointer;transition:border-color .15s;}
+.mk-card:hover{border-color:var(--g1);}
+.mk-ico{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.mk-price{font-size:13px;font-weight:700;color:var(--g1);white-space:nowrap;}
+
+/* ── QUIZ ── */
+.quiz-opt{display:block;width:100%;text-align:left;padding:11px 14px;border:1.5px solid var(--border);border-radius:12px;background:var(--card);font-family:'Inter',sans-serif;font-size:14px;cursor:pointer;margin-bottom:8px;transition:all .15s;color:var(--text);}
+.quiz-opt:hover{border-color:var(--g1);}
+.quiz-opt.correct{border-color:#22c55e;background:rgba(34,197,94,.12);}
+.quiz-opt.wrong{border-color:#ef4444;background:rgba(239,68,68,.12);}
+
+/* ── COFFEE / SOS ── */
+.coffee-card{margin:12px 14px;background:linear-gradient(135deg,#7c2d12,#c2410c);border-radius:var(--radius);padding:14px 16px;color:#fff;cursor:pointer;display:flex;justify-content:space-between;align-items:center;}
+.sos-btn{background:#dc2626!important;}
+
+/* ── STAROSTA TOOL GRID ── */
+.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 4px;}
+.st-tile{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:13px 12px;cursor:pointer;transition:all .15s;}
+.st-tile:hover{border-color:#d97706;transform:translateY(-1px);}
+.st-tile .st-ico{font-size:21px;margin-bottom:6px;}
+.st-tile .st-lbl{font-size:13px;font-weight:600;}
+.st-tile .st-sub{font-size:11px;color:var(--sub);margin-top:2px;}
+.template-row{display:flex;gap:6px;overflow-x:auto;padding:4px 0 2px;scrollbar-width:none;}
+.template-row::-webkit-scrollbar{display:none;}
+.template-chip{flex-shrink:0;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:6px 12px;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--text);}
+.template-chip:hover{border-color:#d97706;color:#d97706;}
+.deputy-row{display:flex;align-items:center;gap:12px;padding:13px 16px;background:var(--card);}
+
+/* ── HOMEWORK ── */
+.hw-chip{margin-top:7px;font-size:11px;font-weight:600;background:var(--glow);color:var(--g1);padding:6px 10px;border-radius:9px;cursor:pointer;display:inline-block;line-height:1.4;}
+.hw-chip:hover{background:#DDD6FE;}
+[data-theme=dark] .hw-chip:hover{background:#2a1f4d;}
+.hw-chip.done{background:rgba(34,197,94,.15);color:#16a34a;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-page" class="visible">
+  <div class="login-hero">
+    <div style="font-size:60px;margin-bottom:10px;">🔗</div>
+    <div class="login-logo-big">Linky</div>
+    <div class="login-tag">Социальная сеть студентов нового поколения</div>
+  </div>
+  <div class="login-form">
+    <div class="login-tabs">
+      <div class="login-tab active" onclick="switchLoginTab(this,'login-in')">Войти</div>
+      <div class="login-tab" onclick="switchLoginTab(this,'login-up')">Регистрация</div>
+    </div>
+
+    <div id="login-in">
+      <div class="social-btn" onclick="doSocialLogin()"><span style="font-size:20px;">🇬</span> Войти через Google</div>
+      <div class="social-btn" onclick="doSocialLogin()"><span style="font-size:20px;">📘</span> Войти через VK</div>
+      <div class="or-divider">или</div>
+      <div class="field"><label>Email</label><input type="email" placeholder="you@university.ru" id="email-in"></div>
+      <div class="field"><label>Пароль</label><input type="password" placeholder="••••••••" id="pass-in"></div>
+      <button class="btn btn-primary btn-full" onclick="doLogin()">Войти</button>
+    </div>
+
+    <div id="login-up" style="display:none;">
+      <div class="field"><label>Имя и фамилия</label><input type="text" id="reg-name" placeholder="Александра Иванова" value="Александра Иванова"></div>
+      <div class="field"><label>Email</label><input type="email" id="reg-email" placeholder="you@university.ru"></div>
+      <div class="field"><label>Университет</label>
+        <select id="reg-uni">
+          <option>МГУ им. Ломоносова</option><option>СПбГУ</option><option>МГТУ Бауманка</option>
+          <option>НИУ ВШЭ</option><option>ИТМО</option><option>РАНХиГС</option>
+        </select>
+      </div>
+      <div class="field"><label>Роль</label>
+        <select id="reg-role">
+          <option value="student">Студент</option>
+          <option value="starosta">Студент — я Михаил (Я — Старосте)</option>
+          <option value="teacher">Преподаватель</option>
+        </select>
+      </div>
+      <div class="field"><label>Группа</label><input type="text" id="reg-group" placeholder="ИВТ-231"></div>
+      <button class="btn btn-primary btn-full" onclick="doRegister()">Создать аккаунт ✦</button>
+    </div>
+    <p style="font-size:11px;color:var(--sub);text-align:center;margin-top:14px;">MVP прототип Linky · Все данные демо</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none;">
+  <div class="topbar">
+    <div class="tbar-logo">Linky</div>
+    <div class="tbar-ico" onclick="showPage('explore')" title="Поиск">🔍</div>
+    <div class="tbar-ico" onclick="toggleTheme()">🌙</div>
+    <div class="tbar-ico" onclick="showPage('notifs')" style="position:relative;">
+      🔔<span style="position:absolute;top:5px;right:5px;width:8px;height:8px;background:#ff3b30;border-radius:50%;border:2px solid var(--nav);"></span>
+    </div>
+    <div class="story-ring" onclick="showPage('profile')" id="topbar-ring">
+      <div class="story-ring-inner" id="topbar-av">АИ</div>
+    </div>
+  </div>
+
+  <!-- FEED -->
+  <div class="page active" id="page-feed">
+    <!-- Daily streak -->
+    <div class="streak-card" onclick="openStreak()">
+      <div class="streak-fire">🔥</div>
+      <div class="streak-info">
+        <div class="streak-title" id="streak-title-txt">Стрик: 6 дней подряд</div>
+        <div class="streak-sub">Заходи каждый день и получай бонусные баллы</div>
+      </div>
+      <button class="streak-claim" onclick="event.stopPropagation();openStreak()">Забрать 🎁</button>
+    </div>
+
+    <div class="seg-tabs">
+      <div class="seg-tab" onclick="showPage('explore');switchExploreTab('market',document.getElementById('ex-tab-btn-market'))">📚 Конспекты</div>
+      <div class="seg-tab" onclick="showPage('explore');switchExploreTab('board',document.getElementById('ex-tab-btn-board'))">📌 Доска объявлений</div>
+    </div>
+
+    <!-- Stories -->
+    <div class="stories-wrap">
+      <div class="story-item" onclick="showToast('Добавить историю')">
+        <div class="s-add">+</div>
+        <div class="s-label">Моя</div>
+      </div>
+      <div class="story-item" onclick="openStory('Михаил К.')">
+        <div class="s-ring"><div class="s-inner" style="color:#fff;background:#d97706;">👑</div></div>
+        <div class="s-label">Михаил К.</div>
+      </div>
+      <div class="story-item" onclick="openStory('Дарья М.')">
+        <div class="s-ring"><div class="s-inner" style="color:#fff;background:#8b5cf6;">ДМ</div></div>
+        <div class="s-label">Дарья М.</div>
+      </div>
+      <div class="story-item" onclick="openStory('Артём С.')">
+        <div class="s-ring"><div class="s-inner" style="color:#fff;background:#0ea5e9;">АС</div></div>
+        <div class="s-label">Артём С.</div>
+      </div>
+      <div class="story-item" onclick="openStory('Катя Л.')">
+        <div class="s-ring seen"><div class="s-inner" style="color:#fff;background:#ec4899;">КЛ</div></div>
+        <div class="s-label">Катя Л.</div>
+      </div>
+      <div class="story-item" onclick="openStory('ИВТ-231')">
+        <div class="s-ring"><div class="s-inner" style="font-size:24px;">🏫</div></div>
+        <div class="s-label">ИВТ-231</div>
+      </div>
+    </div>
+
+    <!-- Posts -->
+    <div class="post" style="border-top:2px solid #d97706;">
+      <div class="pinned-strip">📌 Закреплено старостой</div>
+      <div class="post-head">
+        <div class="post-av-wrap"><div class="post-av has-story" style="background:#d97706;">👑</div></div>
+        <div class="post-meta">
+          <div class="post-author">Михаил К. <span class="badge bg-amber" style="font-size:10px;">★ Михаил (Я — Старосте)</span></div>
+          <div class="post-time">10 минут назад</div>
+        </div>
+        <div class="post-menu" onclick="showToast('Меню поста...')">⋯</div>
+      </div>
+      <div class="post-text">📢 Важно для всей группы: в пятницу семинар по физике перенесён в ауд. 214. Не забудьте лабораторный журнал! Напоминаю — в следующую неделю сдаём отчёты.</div>
+      <div class="post-actions">
+        <button class="post-act" onclick="likePost(this)">❤️ <span>24</span></button>
+        <button class="post-act" onclick="openComments()">💬 <span>7</span></button>
+        <button class="post-act" onclick="showToast('Репост!')">↗</button>
+        <button class="post-act saved" onclick="showToast('Сохранено!')">🔖</button>
+      </div>
+      <div class="read-receipt" onclick="showToast('Прочитали: Дарья М., Артём С., Катя Л. и ещё 15')">✓✓ Прочитали 18 из 28</div>
+    </div>
+
+    <div class="post">
+      <div class="post-head">
+        <div class="post-av-wrap"><div class="post-av has-story" style="background:#8b5cf6;">ДМ</div></div>
+        <div class="post-meta">
+          <div class="post-author">Дарья М. <span class="prem-ico">✦</span></div>
+          <div class="post-time">1 час назад</div>
+        </div>
+        <div class="post-menu" onclick="showToast('Меню...')">⋯</div>
+      </div>
+      <div class="post-img-placeholder">📄</div>
+      <div class="post-actions">
+        <button class="post-act" onclick="likePost(this)">❤️ <span>58</span></button>
+        <button class="post-act" onclick="openComments()">💬 <span>12</span></button>
+        <button class="post-act" onclick="showToast('Репост!')">↗</button>
+        <button class="post-act" onclick="showToast('Сохранено!')">🔖</button>
+      </div>
+      <div class="post-likes">58 отметок «Нравится»</div>
+      <div class="post-caption"><span>darya.m</span> Выложила конспект по рядам Фурье 📚 Кому нужно — в профиле. Сессия близко, удачи всем! #матанализ #сессия #ИВТ231</div>
+    </div>
+
+    <div class="post">
+      <div class="post-head">
+        <div class="post-av-wrap"><div class="post-av" style="background:#0ea5e9;">АС</div></div>
+        <div class="post-meta">
+          <div class="post-author">Артём С.</div>
+          <div class="post-time">3 часа назад</div>
+        </div>
+        <div class="post-menu">⋯</div>
+      </div>
+      <div class="post-text">Кто идёт на ML-кружок в четверг? Расскажут про трансформеры и attention mechanism 🤖 Ауд. 305, 18:00</div>
+      <div class="post-actions">
+        <button class="post-act" onclick="likePost(this)">❤️ <span>19</span></button>
+        <button class="post-act" onclick="openComments()">💬 <span>23</span></button>
+        <button class="post-act" onclick="showToast('Репост!')">↗</button>
+        <button class="post-act" onclick="showToast('Сохранено!')">🔖</button>
+      </div>
+    </div>
+
+    <div style="text-align:center;padding:16px 0 8px;">
+      <button class="btn btn-ghost btn-sm" onclick="showToast('Загружаем...')">Загрузить ещё</button>
+    </div>
+  </div>
+
+  <!-- EXPLORE -->
+  <div class="page" id="page-explore">
+    <div class="search-bar">
+      <span style="font-size:18px;color:var(--sub);">🔍</span>
+      <input type="text" id="search-input" placeholder="Поиск студентов, постов..." oninput="doSearch(this.value)">
+    </div>
+    <div class="seg-tabs">
+      <div class="seg-tab active" id="ex-tab-btn-people" onclick="switchExploreTab('people',this)">👥 Люди</div>
+      <div class="seg-tab" id="ex-tab-btn-market" onclick="switchExploreTab('market',this)">📚 Конспекты</div>
+      <div class="seg-tab" id="ex-tab-btn-board" onclick="switchExploreTab('board',this)">📌 Доска</div>
+    </div>
+    <div id="search-results">
+      <div class="sec-label">Студенты факультета</div>
+      <div class="user-row" onclick="openUserProfile('Михаил К.','👑 Михаил (Я — Старосте) · ИВТ-231')">
+        <div class="u-av" style="background:#d97706;">МК</div>
+        <div><div class="u-name">Михаил К. <span class="badge bg-amber" style="font-size:10px;">Михаил (Я — Старосте)</span></div><div class="u-sub">ИВТ-231 · 2 курс</div></div>
+        <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();showToast('Подписались!')">+</button>
+      </div>
+      <div class="user-row" onclick="openUserProfile('Дарья М.','Premium · ИВТ-231')">
+        <div class="u-av" style="background:#8b5cf6;">ДМ</div>
+        <div><div class="u-name">Дарья М. <span class="prem-ico">✦</span></div><div class="u-sub">ИВТ-231 · 2 курс</div></div>
+        <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();showToast('Подписались!')">+</button>
+      </div>
+      <div class="user-row" onclick="openUserProfile('Артём С.','ИВТ-231')">
+        <div class="u-av" style="background:#0ea5e9;">АС</div>
+        <div><div class="u-name">Артём С.</div><div class="u-sub">ИВТ-231 · 2 курс</div></div>
+        <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();showToast('Подписались!')">+</button>
+      </div>
+      <div class="user-row" onclick="openUserProfile('Проф. Смирнов А.В.','Преподаватель · Матанализ')">
+        <div class="u-av" style="background:var(--g2);">СА</div>
+        <div><div class="u-name">Смирнов А.В. <span class="badge bg-green" style="font-size:10px;">Преподаватель</span></div><div class="u-sub">Матанализ · МГУ</div></div>
+        <button class="btn btn-outline btn-sm" onclick="event.stopPropagation();showToast('Подписались!')">+</button>
+      </div>
+      <div class="sec-label">Посты / конспекты</div>
+      <div class="explore-grid">
+        <div class="ex-item" style="background:#EDE9FE;" onclick="showToast('Открываем пост')"><span>📊</span><div class="ex-tag">Матан</div></div>
+        <div class="ex-item" style="background:#dbeafe;" onclick="showToast('Открываем пост')"><span>💻</span><div class="ex-tag">Прогр.</div></div>
+        <div class="ex-item" style="background:#fef3c7;" onclick="showToast('Открываем пост')"><span>⚛️</span><div class="ex-tag">Физика</div></div>
+        <div class="ex-item" style="background:#fce7f3;" onclick="showToast('Открываем пост')"><span>📚</span><div class="ex-tag">Конспект</div></div>
+        <div class="ex-item" style="background:#ede9fe;" onclick="showToast('Открываем пост')"><span>🤖</span><div class="ex-tag">ML</div></div>
+      </div>
+    </div>
+
+    <!-- NOTES MARKETPLACE -->
+    <div id="ex-tab-market" style="display:none;">
+      <div style="margin:10px 14px;padding:11px 14px;background:var(--glow);border-radius:14px;font-size:12px;color:var(--g1);line-height:1.5;">📚 Обменивайся конспектами за баллы рейтинга. Выложил свой — получи баллы и скачивай чужие бесплатно.</div>
+      <div class="sec-label">Популярное перед сессией</div>
+      <div class="mk-card" onclick="showToast('Открываем конспект «Ряды Фурье»...')">
+        <div class="mk-ico" style="background:#EDE9FE;">📊</div>
+        <div style="flex:1;"><div style="font-size:14px;font-weight:600;">Ряды Фурье — полный конспект</div><div style="font-size:12px;color:var(--sub);">Дарья М. ✦ · 24 стр. · ⭐ 4.9</div></div>
+        <div class="mk-price">15 баллов</div>
+      </div>
+      <div class="mk-card" onclick="showToast('Открываем конспект «Термех»...')">
+        <div class="mk-ico" style="background:#dbeafe;">⚙️</div>
+        <div style="flex:1;"><div style="font-size:14px;font-weight:600;">Теормех — все формулы к экзамену</div><div style="font-size:12px;color:var(--sub);">Никита Д. · 12 стр. · ⭐ 4.7</div></div>
+        <div class="mk-price">10 баллов</div>
+      </div>
+      <div class="mk-card" onclick="showToast('Открываем конспект «Attention»...')">
+        <div class="mk-ico" style="background:#fce7f3;">🤖</div>
+        <div style="flex:1;"><div style="font-size:14px;font-weight:600;">ML: Attention is all you need — разбор</div><div style="font-size:12px;color:var(--sub);">Артём С. · 8 стр. · ⭐ 5.0</div></div>
+        <div class="mk-price">Бесплатно</div>
+      </div>
+      <div class="mk-card" onclick="showToast('Открываем конспект «История»...')">
+        <div class="mk-ico" style="background:#fef3c7;">📜</div>
+        <div style="flex:1;"><div style="font-size:14px;font-weight:600;">История — шпаргалка по датам</div><div style="font-size:12px;color:var(--sub);">Катя Л. · 6 стр. · ⭐ 4.5</div></div>
+        <div class="mk-price">5 баллов</div>
+      </div>
+      <div style="padding:6px 14px 16px;">
+        <button class="btn btn-primary btn-full" onclick="showToast('+20 баллов за конспект! Виден всем в маркетплейсе')">📤 Выложить свой конспект</button>
+      </div>
+    </div>
+
+    <!-- ИЩУ / ОТДАМ BOARD -->
+    <div id="ex-tab-board" style="display:none;">
+      <div style="margin:10px 14px;padding:11px 14px;background:var(--glow);border-radius:14px;font-size:12px;color:var(--g1);line-height:1.5;">📌 Доска объявлений: репетиторство, учебники, подработка, попутчики.</div>
+      <div class="mk-card" onclick="showToast('Открываем объявление...')">
+        <div class="mk-ico" style="background:#dcfce7;">🎓</div>
+        <div style="flex:1;"><div style="font-size:14px;font-weight:600;">Репетитор по матану, готовлю к сессии</div><div style="font-size:12px;color:var(--sub);">Алина А. ✦ · от 800 ₽/час</div></div>
+        <span class="badge bg-green">Услуга</span>
+      </div>
+      <div class="mk-card" onclick="showToast('Открываем объявление...')">
+        <div class="mk-ico" style="background:#fef3c7;">📕</div>
+        <div style="flex:1;"><div style="font-size:14px;font-weight:600;">Отдам учебник «Физика. Иродов» бесплатно</div><div style="font-size:12px;color:var(--sub);">Пётр Р. · самовывоз, корпус Б</div></div>
+        <span class="badge bg-gray">Отдам</span>
+      </div>
+      <div class="mk-card" onclick="showToast('Открываем объявление...')">
+        <div class="mk-ico" style="background:#dbeafe;">💼</div>
+        <div style="flex:1;"><div style="font-size:14px;font-weight:600;">Ищу напарника на хакатон через 2 недели</div><div style="font-size:12px;color:var(--sub);">Артём С. · нужен бэкендер</div></div>
+        <span class="badge bg-amber">Ищу</span>
+      </div>
+      <div class="mk-card" onclick="showToast('Открываем объявление...')">
+        <div class="mk-ico" style="background:#fce7f3;">🚗</div>
+        <div style="flex:1;"><div style="font-size:14px;font-weight:600;">Еду в общагу на ул. Строителей, есть место</div><div style="font-size:12px;color:var(--sub);">Никита Д. · ежедневно в 18:30</div></div>
+        <span class="badge bg-gray">Попутчик</span>
+      </div>
+      <div style="padding:6px 14px 16px;">
+        <button class="btn btn-primary btn-full" onclick="showToast('Объявление опубликовано на доске!')">+ Разместить объявление</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE -->
+  <div class="page" id="page-schedule">
+    <div class="week-scroll" id="week-scroll"></div>
+    <div id="sched-body"></div>
+    <div class="sec-label" id="hw-list-label" style="display:none;">Домашние задания</div>
+    <div id="hw-list"></div>
+    <div class="sec-label">Ближайшие экзамены</div>
+    <div class="exam-row" onclick="openExamSheet('Матанализ','16 июня','Ауд. 101','Проф. Смирнов А.В.',5)">
+      <div class="ex-date"><div class="ex-d">16</div><div class="ex-m">июн</div></div>
+      <div style="flex:1;"><div style="font-size:14px;font-weight:600;">Матанализ</div><div style="font-size:12px;color:var(--sub);">Проф. Смирнов А.В.</div></div>
+      <span class="badge bg-red">5 дней</span>
+    </div>
+    <div class="exam-row" onclick="openExamSheet('Физика','20 июня','Ауд. 212','Доц. Козлова М.Н.',9)">
+      <div class="ex-date"><div class="ex-d">20</div><div class="ex-m">июн</div></div>
+      <div style="flex:1;"><div style="font-size:14px;font-weight:600;">Физика</div><div style="font-size:12px;color:var(--sub);">Доц. Козлова М.Н.</div></div>
+      <span class="badge bg-amber">9 дней</span>
+    </div>
+    <div class="exam-row" onclick="openExamSheet('Программирование','24 июня','Ауд. 301','Проф. Петров И.С.',13)">
+      <div class="ex-date"><div class="ex-d">24</div><div class="ex-m">июн</div></div>
+      <div style="flex:1;"><div style="font-size:14px;font-weight:600;">Программирование</div><div style="font-size:12px;color:var(--sub);">Проф. Петров И.С.</div></div>
+      <span class="badge bg-green">13 дней</span>
+    </div>
+    <div style="padding:16px 14px;"><button class="btn btn-outline btn-full" onclick="showToast('Экспорт в Google Calendar...')">📅 Экспорт в Google Calendar</button></div>
+  </div>
+
+  <!-- MESSAGES -->
+  <div class="page" id="page-messages">
+    <div style="padding:14px 16px 8px;font-size:18px;font-weight:700;">Сообщения</div>
+    <div class="chat-list-item" onclick="openChat('Михаил К.','МК','#d97706')">
+      <div class="chat-av" style="background:#d97706;">МК<div class="online-dot"></div></div>
+      <div class="chat-info"><div class="chat-name">Михаил К. 👑</div><div class="chat-preview">Семинар перенесён в 214</div></div>
+      <div><div class="chat-time">10:32</div><div class="unread-badge" style="margin-top:4px;margin-left:auto;">2</div></div>
+    </div>
+    <div class="chat-list-item" onclick="openChat('Дарья М.','ДМ','#8b5cf6')">
+      <div class="chat-av" style="background:#8b5cf6;">ДМ<div class="online-dot"></div></div>
+      <div class="chat-info"><div class="chat-name">Дарья М. ✦</div><div class="chat-preview">Кинула конспект, лови!</div></div>
+      <div><div class="chat-time">09:14</div></div>
+    </div>
+    <div class="chat-list-item" onclick="openChat('Артём С.','АС','#0ea5e9')">
+      <div class="chat-av" style="background:#0ea5e9;">АС</div>
+      <div class="chat-info"><div class="chat-name">Артём С.</div><div class="chat-preview">Идёшь на ML-кружок?</div></div>
+      <div><div class="chat-time">Вчера</div></div>
+    </div>
+    <div class="chat-list-item" onclick="openChat('Проф. Смирнов','СА','#1DB954')">
+      <div class="chat-av" style="background:var(--g2);">СА</div>
+      <div class="chat-info"><div class="chat-name">Проф. Смирнов А.В.</div><div class="chat-preview">Жду эссе до пятницы</div></div>
+      <div><div class="chat-time">Пн</div><div class="unread-badge" style="margin-top:4px;margin-left:auto;">1</div></div>
+    </div>
+    <div style="padding:16px 14px;">
+      <button class="btn btn-primary btn-full" onclick="showToast('Новый чат...')">✏️ Новое сообщение</button>
+    </div>
+    <!-- Starosta section -->
+    <div id="msg-starosta" style="display:none;">
+      <div class="starosta-hero">
+        <div style="font-size:15px;font-weight:700;">👑 Режим старосты</div>
+        <div style="font-size:13px;opacity:.85;margin-top:4px;">ИВТ-231 · 28 студентов</div>
+        <div style="margin-top:10px;background:rgba(255,255,255,.18);border-radius:10px;padding:8px 12px;font-size:12px;display:flex;justify-content:space-between;align-items:center;">
+          <span>✦ Premium активирован бесплатно — спасибо за работу старостой!</span>
+        </div>
+      </div>
+
+      <div style="padding:10px 14px 4px;">
+        <div class="template-row">
+          <div class="template-chip" onclick="useTemplate('Пара перенесена')">🔁 Пара перенесена</div>
+          <div class="template-chip" onclick="useTemplate('Дедлайн')">⏰ Дедлайн</div>
+          <div class="template-chip" onclick="useTemplate('Сбор денег')">💰 Сбор денег</div>
+          <div class="template-chip" onclick="useTemplate('Нужны подписи')">✍️ Нужны подписи</div>
+        </div>
+        <button class="btn btn-full" style="background:#d97706;color:#fff;margin:8px 0;" onclick="sendBroadcast()">📢 Рассылка всей группе</button>
+        <div class="read-receipt" style="padding:0 0 8px;" onclick="showToast('Прочитали: 26 из 28. Не прочитали: Олег П., Светлана Р.')">✓✓ Последнюю рассылку прочитали 26 из 28 — посмотреть кто</div>
+      </div>
+
+      <div class="sec-label">Инструменты старосты</div>
+      <div class="st-grid">
+        <div class="st-tile" onclick="openAttendance()"><div class="st-ico">✅</div><div class="st-lbl">Перекличка</div><div class="st-sub">Отметить присутствие</div></div>
+        <div class="st-tile" onclick="openCollect()"><div class="st-ico">💰</div><div class="st-lbl">Сбор денег</div><div class="st-sub">Прогресс 18/28 скинули</div></div>
+        <div class="st-tile" onclick="openPoll()"><div class="st-ico">🗳️</div><div class="st-lbl">Голосование</div><div class="st-sub">1 активный опрос</div></div>
+        <div class="st-tile" onclick="openTodoModal()"><div class="st-ico">📋</div><div class="st-lbl">Общие задачи</div><div class="st-sub">2 из 3 выполнено</div></div>
+        <div class="st-tile" onclick="openActivity()"><div class="st-ico">📊</div><div class="st-lbl">Активность группы</div><div class="st-sub">3 не заходили 5+ дней</div></div>
+        <div class="st-tile" onclick="showToast('🆘 SOS-рассылка с высоким приоритетом отправлена всей группе!')" style="border-color:#fecaca;"><div class="st-ico">🆘</div><div class="st-lbl">SOS-уведомление</div><div class="st-sub">Срочно, с пуш-приоритетом</div></div>
+      </div>
+
+      <div class="sec-label">Заместитель старосты</div>
+      <div style="margin:0 14px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);">
+        <div class="deputy-row">
+          <div class="t-av" style="background:#8b5cf6;">ДМ</div>
+          <div style="flex:1;"><div style="font-size:14px;font-weight:600;">Дарья М.</div><div style="font-size:12px;color:var(--sub);">Может: рассылка, задачи · Не может: сборы денег</div></div>
+          <label class="theme-toggle"><input type="checkbox" checked onclick="showToast('Права заместителя обновлены')"><span class="tt-slider"></span></label>
+        </div>
+      </div>
+
+      <div class="sec-label">Преподаватели группы</div>
+      <div style="margin:0 14px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);">
+        <div class="teacher-row"><div class="t-av" style="background:var(--g2);">СА</div><div style="flex:1;"><div style="font-size:14px;font-weight:600;">Смирнов А.В.</div><div style="font-size:12px;color:var(--sub);">Матанализ</div></div><button class="btn btn-sm btn-outline" onclick="openChat('Смирнов А.В.','СА','#1DB954');event.stopPropagation()">💬</button></div>
+        <div class="teacher-row"><div class="t-av" style="background:#0ea5e9;">КМ</div><div style="flex:1;"><div style="font-size:14px;font-weight:600;">Козлова М.Н.</div><div style="font-size:12px;color:var(--sub);">Физика</div></div><button class="btn btn-sm btn-outline" onclick="showToast('Открываем чат...');event.stopPropagation()">💬</button></div>
+        <div class="teacher-row"><div class="t-av" style="background:#d97706;">ПИ</div><div style="flex:1;"><div style="font-size:14px;font-weight:600;">Петров И.С.</div><div style="font-size:12px;color:var(--sub);">Программирование</div></div><button class="btn btn-sm btn-outline" onclick="showToast('Открываем чат...');event.stopPropagation()">💬</button></div>
+      </div>
+    </div>
+
+    <!-- Teacher section -->
+    <div id="msg-teacher" style="display:none;">
+      <div class="starosta-hero" style="background:linear-gradient(135deg,#065f46,#10b981);">
+        <div style="font-size:15px;font-weight:700;">🎓 Панель преподавателя</div>
+        <div style="font-size:13px;opacity:.85;margin-top:4px;">Матанализ · 3 группы · 84 студента</div>
+      </div>
+      <div style="padding:10px 14px 4px;">
+        <button class="btn btn-full" style="background:#10b981;color:#fff;margin-bottom:8px;" onclick="openHwCreate()">📝 Опубликовать ДЗ к паре</button>
+        <button class="btn btn-full btn-ghost" onclick="showToast('Объявление отправлено всем твоим группам!')">📢 Объявление студентам</button>
+      </div>
+      <div class="sec-label">Опубликованные задания</div>
+      <div id="teacher-hw-list"></div>
+      <div class="sec-label">Группы</div>
+      <div style="margin:0 14px 16px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);">
+        <div class="teacher-row" onclick="showToast('Открываем список ИВТ-231...')"><div class="t-av" style="background:var(--g1);">231</div><div style="flex:1;"><div style="font-size:14px;font-weight:600;">ИВТ-231</div><div style="font-size:12px;color:var(--sub);">28 студентов · староста Михаил К.</div></div><span style="color:var(--sub);">›</span></div>
+        <div class="teacher-row" onclick="showToast('Открываем список ИВТ-232...')"><div class="t-av" style="background:#0ea5e9;">232</div><div style="flex:1;"><div style="font-size:14px;font-weight:600;">ИВТ-232</div><div style="font-size:12px;color:var(--sub);">26 студентов</div></div><span style="color:var(--sub);">›</span></div>
+        <div class="teacher-row" onclick="showToast('Открываем список ИВТ-230...')"><div class="t-av" style="background:#ec4899;">230</div><div style="flex:1;"><div style="font-size:14px;font-weight:600;">ИВТ-230</div><div style="font-size:12px;color:var(--sub);">24 студента</div></div><span style="color:var(--sub);">›</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="page" id="page-profile">
+    <div class="profile-header">
+      <div class="profile-cover"></div>
+      <div class="profile-info">
+        <div class="profile-av-big-wrap"><div class="profile-av-big" id="prof-av-big">АИ</div></div>
+        <div class="profile-actions">
+          <button class="btn btn-outline btn-sm" onclick="showToast('Редактировать профиль')">Изменить</button>
+          <button class="btn btn-primary btn-sm" onclick="openPremModal()">✦ Premium</button>
+        </div>
+        <div class="profile-name-row">
+          <div class="profile-pname" id="prof-pname">Александра Иванова</div>
+          <span class="prem-ico" id="prof-prem-ico">✦</span>
+          <span class="badge bg-green" id="prof-role-badge">Студент</span>
+        </div>
+        <div class="profile-uni" id="prof-uni">МГУ · ИВТ-231 · 2 курс</div>
+        <div class="profile-bio">Люблю матан (нет) и кофе ☕ · Готовлюсь к сессии 📚 · #ИВТ231</div>
+      </div>
+      <div class="profile-stats">
+        <div class="pstat"><div class="pstat-n">142</div><div class="pstat-l">Подписки</div></div>
+        <div class="pstat"><div class="pstat-n">234</div><div class="pstat-l">Подписчики</div></div>
+        <div class="pstat"><div class="pstat-n">38</div><div class="pstat-l">Посты</div></div>
+        <div class="pstat" onclick="openRatingPage()"><div class="pstat-n" style="color:var(--g1);">1 240</div><div class="pstat-l">⭐ Баллы</div></div>
+      </div>
+    </div>
+    <div class="profile-grid" style="margin-top:2px;">
+      <div class="pg-item" style="background:#EDE9FE;" onclick="showToast('Открываем пост')">📊</div>
+      <div class="pg-item" style="background:#dbeafe;" onclick="showToast('Открываем пост')">📝</div>
+      <div class="pg-item" style="background:#fef3c7;" onclick="showToast('Открываем пост')">📚</div>
+      <div class="pg-item" style="background:#ede9fe;" onclick="showToast('Открываем пост')">💻</div>
+      <div class="pg-item" style="background:#fce7f3;" onclick="showToast('Открываем пост')">🤖</div>
+      <div class="pg-item" style="background:#EDE9FE;" onclick="showToast('Открываем пост')">⚗️</div>
+    </div>
+    <div class="coffee-card" onclick="showToast('☕ Мэтч найден: Никита Д., 3 курс ИВТ-232. Чат открыт!')">
+      <div><div style="font-size:14px;font-weight:700;">☕ Random Coffee</div><div style="font-size:12px;opacity:.85;margin-top:3px;">Раз в неделю — случайный собеседник с потока для нетворкинга</div></div>
+      <div style="font-size:20px;">›</div>
+    </div>
+    <div style="margin:12px 14px;background:linear-gradient(135deg,#5B21B6,#7C3AED);border-radius:var(--radius);padding:14px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;" onclick="showToast('Приглашение скопировано! +50 баллов за каждого друга')">
+      <div><div style="font-size:14px;font-weight:700;color:#fff;">🎁 Реферальная программа</div><div style="font-size:12px;color:rgba(255,255,255,.8);margin-top:3px;">Пригласи друга — +50 баллов и Premium на неделю</div></div>
+      <div style="color:#fff;font-size:20px;">›</div>
+    </div>
+    <div style="margin:0 14px 16px;background:var(--card);border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);">
+      <div class="teacher-row" style="border-radius:0;" onclick="showPage('notifs')"><span style="font-size:19px;width:32px;text-align:center;">🔔</span><div style="flex:1;font-size:14px;font-weight:500;">Уведомления</div><span style="color:var(--sub);">›</span></div>
+      <div class="teacher-row" onclick="showToast('Настройки конфиденциальности')"><span style="font-size:19px;width:32px;text-align:center;">🔒</span><div style="flex:1;font-size:14px;font-weight:500;">Конфиденциальность</div><span style="color:var(--sub);">›</span></div>
+      <div class="teacher-row" onclick="toggleTheme()"><span style="font-size:19px;width:32px;text-align:center;">🎨</span><div style="flex:1;font-size:14px;font-weight:500;">Тема оформления</div><label class="theme-toggle" onclick="event.stopPropagation();toggleTheme()"><input type="checkbox" id="theme-chk"><span class="tt-slider"></span></label></div>
+      <div class="teacher-row" onclick="showToast('Настройки')"><span style="font-size:19px;width:32px;text-align:center;">⚙️</span><div style="flex:1;font-size:14px;font-weight:500;">Настройки</div><span style="color:var(--sub);">›</span></div>
+      <div class="teacher-row" onclick="doLogout()" style="border-bottom:none;border-radius:0 0 var(--radius) var(--radius);"><span style="font-size:19px;width:32px;text-align:center;">🚪</span><div style="flex:1;font-size:14px;font-weight:500;color:#ef4444;">Выйти</div></div>
+    </div>
+  </div>
+
+  <!-- RATING PAGE -->
+  <div class="page" id="page-rating">
+    <div class="rating-hero">
+      <h3>🏆 Рейтинг «Студент месяца»</h3>
+      <p>Соревнование длится 3 месяца. Топ-7 получают Premium, топ-3 — техника Apple.</p>
+      <div class="rating-timer">⏰ До конца: <b>74 дня 12 часов</b></div>
+      <div style="display:flex;gap:10px;margin-top:12px;">
+        <div style="flex:1;background:rgba(255,255,255,.15);border-radius:12px;padding:10px;text-align:center;"><div style="font-size:22px;font-weight:700;">1 240</div><div style="font-size:11px;opacity:.8;">Твои баллы</div></div>
+        <div style="flex:1;background:rgba(255,255,255,.15);border-radius:12px;padding:10px;text-align:center;"><div style="font-size:22px;font-weight:700;">#8</div><div style="font-size:11px;opacity:.8;">Твоё место</div></div>
+        <div style="flex:1;background:rgba(255,255,255,.15);border-radius:12px;padding:10px;text-align:center;"><div style="font-size:22px;font-weight:700;">+510</div><div style="font-size:11px;opacity:.8;">До топ-7</div></div>
+      </div>
+    </div>
+    <div style="margin:12px 14px;background:var(--card);border-radius:var(--radius);padding:14px;border:1px solid var(--border);">
+      <div style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--sub);">КАК НАЧИСЛЯТЬ БАЛЛЫ</div>
+      <div style="font-size:13px;line-height:1.8;">📝 Пост — +10 баллов<br>💬 Комментарий — +3 балла<br>❤️ Получил лайк — +1 балл<br>👤 Пригласил друга — +50 баллов<br>📚 Поделился конспектом — +20 баллов<br>🏆 Верифицированный ответ — +30 баллов</div>
+    </div>
+    <div style="margin:0 14px 4px;background:linear-gradient(135deg,#fef9c3,#fde68a);border-radius:var(--radius);padding:14px 16px;">
+      <div style="font-size:14px;font-weight:700;color:#854d0e;">🥇 Призы топ-3</div>
+      <div style="font-size:13px;color:#713f12;margin-top:6px;line-height:1.8;">1 место — iPad Pro 🏆<br>2 место — iPhone 15 📱<br>3 место — AirPods Pro 🎧</div>
+    </div>
+    <div class="seg-tabs" style="padding-top:4px;">
+      <div class="seg-tab active" id="rank-tab-btn-stream" onclick="switchRankTab('stream',this)">🌊 Весь поток</div>
+      <div class="seg-tab" id="rank-tab-btn-group" onclick="switchRankTab('group',this)">🏫 Моя группа</div>
+    </div>
+    <div id="rank-tab-stream">
+    <div class="sec-label">Топ участников</div>
+    <div class="rank-item"><div class="rank-num" style="color:#f59e0b;">🥇</div><div class="rank-av" style="background:#8b5cf6;">АА</div><div class="rank-info"><div class="rank-name">Алина А. ✦</div><div class="rank-pts">4 820 баллов · МГУ</div></div><div class="rank-prize">📱</div></div>
+    <div class="rank-item"><div class="rank-num" style="color:#94a3b8;">🥈</div><div class="rank-av" style="background:#0ea5e9;">ИМ</div><div class="rank-info"><div class="rank-name">Иван М.</div><div class="rank-pts">4 110 баллов · МГУ</div></div><div class="rank-prize">📱</div></div>
+    <div class="rank-item"><div class="rank-num" style="color:#d97706;">🥉</div><div class="rank-av" style="background:#ec4899;">КС</div><div class="rank-info"><div class="rank-name">Катя С. ✦</div><div class="rank-pts">3 890 баллов · МГУ</div></div><div class="rank-prize">🎧</div></div>
+    <div class="rank-item"><div class="rank-num">4</div><div class="rank-av" style="background:#10b981;">НД</div><div class="rank-info"><div class="rank-name">Никита Д.</div><div class="rank-pts">3 240 баллов · МГУ</div></div><div class="rank-prize">✦</div></div>
+    <div class="rank-item"><div class="rank-num">5</div><div class="rank-av" style="background:#f97316;">ЕА</div><div class="rank-info"><div class="rank-name">Екатерина А.</div><div class="rank-pts">2 980 баллов · МГУ</div></div><div class="rank-prize">✦</div></div>
+    <div class="rank-item"><div class="rank-num">6</div><div class="rank-av" style="background:#d97706;">МК</div><div class="rank-info"><div class="rank-name">Михаил К. 👑</div><div class="rank-pts">2 770 баллов · МГУ</div></div><div class="rank-prize">✦</div></div>
+    <div class="rank-item"><div class="rank-num">7</div><div class="rank-av" style="background:#6366f1;">ПР</div><div class="rank-info"><div class="rank-name">Пётр Р.</div><div class="rank-pts">1 860 баллов · МГУ</div></div><div class="rank-prize">✦</div></div>
+    <div class="rank-item" style="background:var(--glow);border-left:3px solid var(--g1);"><div class="rank-num" style="color:var(--g1);">8</div><div class="rank-av" style="background:var(--g1);" id="rank-my-av">АИ</div><div class="rank-info"><div class="rank-name" id="rank-my-name">Ты · Александра И.</div><div class="rank-pts">1 240 баллов</div></div><div style="font-size:12px;color:var(--sub);">−510</div></div>
+    </div>
+
+    <!-- GROUP COMPETITION -->
+    <div id="rank-tab-group" style="display:none;">
+      <div style="margin:0 14px;background:linear-gradient(135deg,#5B21B6,#7C3AED);border-radius:var(--radius);padding:14px 16px;color:#fff;">
+        <div style="font-size:14px;font-weight:700;">🏫 Битва групп ИВТ-факультета</div>
+        <div style="font-size:12px;opacity:.85;margin-top:4px;">Группа-победитель недели получает пиццу за счёт деканата 🍕</div>
+      </div>
+      <div class="sec-label">Рейтинг групп этой недели</div>
+      <div class="rank-item"><div class="rank-num" style="color:#f59e0b;">🥇</div><div class="rank-av" style="background:#0ea5e9;">232</div><div class="rank-info"><div class="rank-name">ИВТ-232</div><div class="rank-pts">12 480 баллов · 26 студентов</div></div><div class="rank-prize">🍕</div></div>
+      <div class="rank-item" style="background:var(--glow);border-left:3px solid var(--g1);"><div class="rank-num" style="color:var(--g1);">🥈</div><div class="rank-av" style="background:var(--g1);">231</div><div class="rank-info"><div class="rank-name">ИВТ-231 (твоя)</div><div class="rank-pts">11 920 баллов · 28 студентов</div></div><div style="font-size:12px;color:var(--sub);">−560</div></div>
+      <div class="rank-item"><div class="rank-num">🥉</div><div class="rank-av" style="background:#ec4899;">230</div><div class="rank-info"><div class="rank-name">ИВТ-230</div><div class="rank-pts">9 640 баллов · 24 студента</div></div></div>
+      <div style="padding:12px 14px;font-size:12px;color:var(--sub);text-align:center;">Каждый твой пост и лайк двигает группу вверх. Расскажи одногруппникам! 📣</div>
+    </div>
+  </div>
+
+
+  <!-- NOTIFS -->
+  <div class="page" id="page-notifs">
+    <div style="padding:14px 16px 6px;font-size:18px;font-weight:700;">Уведомления</div>
+    <div class="notif-item unread"><div class="notif-ico" style="background:#fef3c7;">⚠️</div><div><div class="notif-txt"><b>Экзамен через 5 дней</b> — Матанализ, 16 июня, ауд. 101</div><div class="notif-time">Сегодня, 08:00</div></div></div>
+    <div class="notif-item unread"><div class="notif-ico" style="background:var(--glow);">❤️</div><div><div class="notif-txt"><b>Дарья М.</b> и ещё 12 человек оценили твой пост</div><div class="notif-time">Сегодня, 10:22</div></div></div>
+    <div class="notif-item unread"><div class="notif-ico" style="background:#fef3c7;">👑</div><div><div class="notif-txt"><b>Михаил К.</b> (Михаил (Я — Старосте)): «Семинар перенесён в ауд. 214»</div><div class="notif-time">Сегодня, 09:15</div></div></div>
+    <div class="notif-item"><div class="notif-ico" style="background:#EDE9FE;">✦</div><div><div class="notif-txt">Premium активна. Следующее списание — 11 июля. <b>+10 баллов</b> за активность</div><div class="notif-time">11 июня</div></div></div>
+    <div class="notif-item"><div class="notif-ico" style="background:var(--glow);">👥</div><div><div class="notif-txt"><b>Артём С.</b> подписался на тебя</div><div class="notif-time">Вчера, 21:44</div></div></div>
+    <div class="notif-item"><div class="notif-ico" style="background:#fef3c7;">🏆</div><div><div class="notif-txt">Ты поднялась на <b>8-е место</b> в рейтинге! До топ-7 осталось 510 баллов.</div><div class="notif-time">Вчера, 18:00</div></div></div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottomnav">
+    <div class="nav-item active" id="nav-feed" onclick="showPage('feed')"><div class="nav-ico">🏠</div><div class="nav-lbl">Лента</div></div>
+    <div class="nav-item" id="nav-explore" onclick="showPage('explore')"><div class="nav-ico">🔍</div><div class="nav-lbl">Поиск</div></div>
+    <div class="nav-item" id="nav-schedule" onclick="showPage('schedule')"><div class="nav-ico">📅</div><div class="nav-lbl">Расписание</div><div class="nav-dot"></div></div>
+    <div class="nav-item" id="nav-messages" onclick="showPage('messages')"><div class="nav-ico">💬</div><div class="nav-lbl">Сообщения</div><div class="nav-dot"></div></div>
+    <div class="nav-item" id="nav-profile" onclick="showPage('profile')"><div class="nav-ico">👤</div><div class="nav-lbl">Профиль</div></div>
+  </div>
+</div>
+
+<!-- CHAT WINDOW -->
+<div id="chat-window">
+  <div class="chat-top">
+    <div style="cursor:pointer;font-size:22px;color:var(--sub);" onclick="closeChat()">‹</div>
+    <div class="chat-av" id="cw-av" style="background:#d97706;width:36px;height:36px;font-size:12px;">МК</div>
+    <div style="flex:1;"><div style="font-size:15px;font-weight:600;" id="cw-name">Михаил К.</div><div style="font-size:11px;color:var(--g1);">онлайн</div></div>
+    <div style="font-size:20px;cursor:pointer;" onclick="showToast('Профиль...')">ℹ️</div>
+  </div>
+  <div class="chat-messages" id="cw-msgs"></div>
+  <div class="chat-input-bar">
+    <button style="font-size:20px;background:none;border:none;cursor:pointer;" onclick="showToast('Прикрепить файл')">📎</button>
+    <input class="chat-input" id="cw-input" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')sendMsg()">
+    <button class="send-btn" onclick="sendMsg()">↑</button>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="overlay" id="exam-overlay" onclick="closeOverlay('exam-overlay')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="exam-title">Матанализ</div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;padding:11px 14px;background:var(--bg);border-radius:12px;"><span style="font-size:13px;color:var(--sub);">Дата</span><b id="exam-date">16 июня</b></div>
+      <div style="display:flex;justify-content:space-between;padding:11px 14px;background:var(--bg);border-radius:12px;"><span style="font-size:13px;color:var(--sub);">Аудитория</span><b id="exam-room">Ауд. 101</b></div>
+      <div style="display:flex;justify-content:space-between;padding:11px 14px;background:var(--bg);border-radius:12px;"><span style="font-size:13px;color:var(--sub);">Преподаватель</span><b id="exam-teacher">Смирнов А.В.</b></div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-ghost" style="flex:1;" onclick="showToast('Напоминание установлено!');closeOverlay('exam-overlay')">🔔 Напомнить</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="showToast('Открываем материалы...');closeOverlay('exam-overlay')">📚 Материалы</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="prem-overlay" onclick="closeOverlay('prem-overlay')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div style="text-align:center;margin-bottom:16px;"><div style="font-size:44px;margin-bottom:8px;">✦</div><div style="font-size:20px;font-weight:700;color:var(--g1);">Linky Premium</div><div style="font-size:13px;color:var(--sub);margin-top:4px;">100 ₽/месяц</div></div>
+    <div class="prem-benefit"><span style="font-size:20px;">✨</span><span>Анимированный значок ✦ у имени — виден всем</span></div>
+    <div class="prem-benefit"><span style="font-size:20px;">🎨</span><span>15 эксклюзивных тем оформления</span></div>
+    <div class="prem-benefit"><span style="font-size:20px;">🎯</span><span>Приоритетная поддержка и ранний доступ к новым функциям</span></div>
+    <div class="prem-benefit"><span style="font-size:20px;">📊</span><span>Аналитика активности и стрик сессии</span></div>
+    <div class="prem-benefit"><span style="font-size:20px;">🎭</span><span>50+ анимированных эмодзи-реакций</span></div>
+    <div class="prem-benefit"><span style="font-size:20px;">📌</span><span>Закрепить 3 поста вместо 1</span></div>
+    <div class="prem-benefit"><span style="font-size:20px;">🚫</span><span>Без рекламы навсегда</span></div>
+    <button class="btn btn-primary btn-full" style="margin-top:12px;" onclick="showToast('Оформляем Premium!');closeOverlay('prem-overlay')">Оформить Premium — 100 ₽/мес</button>
+  </div>
+</div>
+
+<div class="overlay" id="comments-overlay" onclick="closeOverlay('comments-overlay')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Комментарии</div>
+    <div id="comments-list">
+      <div style="display:flex;gap:10px;margin-bottom:14px;"><div style="width:36px;height:36px;border-radius:50%;background:#8b5cf6;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;">ДМ</div><div><div style="font-size:13px;font-weight:600;">Дарья М. <span class="prem-ico">✦</span></div><div style="font-size:13px;margin-top:3px;">Спасибо за напоминание! 🙏</div></div></div>
+      <div style="display:flex;gap:10px;margin-bottom:14px;"><div style="width:36px;height:36px;border-radius:50%;background:#0ea5e9;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;">АС</div><div><div style="font-size:13px;font-weight:600;">Артём С.</div><div style="font-size:13px;margin-top:3px;">Лабораторный журнал уже собрал 😎</div></div></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;"><input class="chat-input" style="flex:1;" placeholder="Ваш комментарий..." id="comment-input" onkeydown="if(event.key==='Enter')addComment()"><button class="send-btn" onclick="addComment()">↑</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="todo-overlay" onclick="closeOverlay('todo-overlay')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">📋 Общий список задач</div>
+    <div id="todo-list">
+      <div class="todo-item"><div class="todo-check done" onclick="toggleTodo(this)">✓</div><div class="todo-text done">Сдать отчёт по физике</div><div style="font-size:11px;color:var(--sub);">до 12 июн</div></div>
+      <div class="todo-item"><div class="todo-check" onclick="toggleTodo(this)"></div><div class="todo-text">Подготовить презентацию по матану</div><div style="font-size:11px;color:var(--sub);">до 14 июн</div></div>
+      <div class="todo-item"><div class="todo-check" onclick="toggleTodo(this)"></div><div class="todo-text">Собрать подписи на заявлении</div><div style="font-size:11px;color:var(--sub);">до 13 июн</div></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px;"><input class="chat-input" style="flex:1;" placeholder="Новая задача..." id="todo-input" onkeydown="if(event.key==='Enter')addTodo()"><button class="btn btn-primary btn-sm" onclick="addTodo()">+ Добавить</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="story-overlay" onclick="closeOverlay('story-overlay')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div id="story-content" style="text-align:center;padding:16px 0;font-size:15px;line-height:1.7;"></div>
+    <button class="btn btn-primary btn-full" onclick="closeOverlay('story-overlay')">Закрыть</button>
+  </div>
+</div>
+
+<!-- STREAK + DAILY QUIZ -->
+<div class="overlay" id="streak-overlay" onclick="closeOverlay('streak-overlay')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div style="text-align:center;"><div style="font-size:40px;">🔥</div><div class="sheet-title" style="margin-bottom:4px;">Стрик: 6 дней подряд</div><div style="font-size:13px;color:var(--sub);margin-bottom:4px;">Заходи каждый день — на 7-й день бонус ×2</div></div>
+    <div class="streak-days" id="streak-days-row"></div>
+    <div class="sec-label" style="padding-left:0;">Вопрос дня · +15 баллов</div>
+    <div style="font-size:14px;font-weight:600;margin-bottom:10px;">Какая структура отвечает за «внимание» в трансформерах?</div>
+    <div id="quiz-opts">
+      <button class="quiz-opt" onclick="answerQuiz(this,false)">Свёрточный слой</button>
+      <button class="quiz-opt" onclick="answerQuiz(this,true)">Self-attention</button>
+      <button class="quiz-opt" onclick="answerQuiz(this,false)">Пулинг</button>
+    </div>
+    <button class="btn btn-primary btn-full" style="margin-top:6px;" onclick="claimStreak()">Забрать ежедневный бонус 🎁</button>
+  </div>
+</div>
+
+<!-- ПЕРЕКЛИЧКА -->
+<div class="overlay" id="attendance-overlay" onclick="closeOverlay('attendance-overlay')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">✅ Перекличка · Матанализ, 09:00</div>
+    <div style="font-size:12px;color:var(--sub);">Нажми на студента, чтобы отметить присутствие. Сейчас отмечено: <b id="att-count">0</b> из 12</div>
+    <div class="att-grid" id="att-grid"></div>
+    <button class="btn btn-primary btn-full" onclick="submitAttendance()">📤 Отправить отчёт в деканат</button>
+  </div>
+</div>
+
+<!-- СБОР ДЕНЕГ -->
+<div class="overlay" id="collect-overlay" onclick="closeOverlay('collect-overlay')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">💰 Сбор денег</div>
+    <div class="poll-card">
+      <div class="poll-q">На подарок Смирнову А.В. ко Дню преподавателя</div>
+      <div style="font-size:13px;color:var(--sub);">Собрано <b id="collect-sum">3 600 ₽</b> из 5 600 ₽ · 18 из 28 скинули</div>
+      <div class="progress-track"><div class="progress-fill" id="collect-fill" style="width:64%;"></div></div>
+      <button class="btn btn-sm btn-outline" style="margin-top:10px;" onclick="showToast('Напоминание отправлено тем, кто не скинул (10 чел.)')">🔔 Напомнить должникам</button>
+    </div>
+    <div class="sec-label" style="padding-left:0;">Создать новый сбор</div>
+    <div class="field"><input type="text" id="collect-name" placeholder="На что собираем?"></div>
+    <div class="field"><input type="number" id="collect-amount" placeholder="Сумма с человека, ₽"></div>
+    <button class="btn btn-primary btn-full" onclick="createCollection()">Запустить сбор</button>
+  </div>
+</div>
+
+<!-- ГОЛОСОВАНИЕ -->
+<div class="overlay" id="poll-overlay" onclick="closeOverlay('poll-overlay')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">🗳️ Голосования</div>
+    <div class="poll-card">
+      <div class="poll-q">Переносим семинар по физике на четверг?</div>
+      <div class="poll-opt" onclick="votePoll(this,68)"><div class="poll-opt-fill" style="width:68%;"></div><div class="poll-opt-label"><span>Да, удобнее</span><span>68%</span></div></div>
+      <div class="poll-opt" onclick="votePoll(this,32)"><div class="poll-opt-fill" style="width:32%;"></div><div class="poll-opt-label"><span>Нет, оставить пятницу</span><span>32%</span></div></div>
+      <div class="poll-meta">Проголосовали 22 из 28 · осталось 6 часов</div>
+    </div>
+    <div class="sec-label" style="padding-left:0;">Создать опрос</div>
+    <div class="field"><input type="text" id="poll-question" placeholder="Вопрос для группы"></div>
+    <button class="btn btn-primary btn-full" onclick="createPoll()">Запустить голосование</button>
+  </div>
+</div>
+
+<!-- АКТИВНОСТЬ ГРУППЫ -->
+<div class="overlay" id="activity-overlay" onclick="closeOverlay('activity-overlay')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">📊 Активность группы</div>
+    <div style="font-size:12px;color:var(--sub);margin-bottom:6px;">Если кто-то давно не появлялся — узнай, всё ли в порядке, и поделись важным</div>
+    <div class="activity-row"><div class="act-status" style="background:#22c55e;"></div><div style="flex:1;font-size:13px;font-weight:600;">Дарья М.</div><div style="font-size:12px;color:var(--sub);">онлайн</div></div>
+    <div class="activity-row"><div class="act-status" style="background:#22c55e;"></div><div style="flex:1;font-size:13px;font-weight:600;">Артём С.</div><div style="font-size:12px;color:var(--sub);">сегодня</div></div>
+    <div class="activity-row"><div class="act-status" style="background:#eab308;"></div><div style="flex:1;font-size:13px;font-weight:600;">Катя Л.</div><div style="font-size:12px;color:var(--sub);">2 дня назад</div></div>
+    <div class="activity-row"><div class="act-status" style="background:#ef4444;"></div><div style="flex:1;font-size:13px;font-weight:600;">Олег П.</div><div style="font-size:12px;color:var(--sub);">не заходил 6 дней</div><button class="btn btn-sm btn-outline" onclick="showToast('Олегу П. отправлено сообщение: «Привет! Всё хорошо? Если что-то пропустил — расскажу»')">Узнать как дела</button></div>
+    <div class="activity-row"><div class="act-status" style="background:#ef4444;"></div><div style="flex:1;font-size:13px;font-weight:600;">Светлана Р.</div><div style="font-size:12px;color:var(--sub);">не заходила 9 дней</div><button class="btn btn-sm btn-outline" onclick="showToast('Светлане Р. отправлено сообщение: «Привет! Всё хорошо? Если что-то пропустила — расскажу»')">Узнать как дела</button></div>
+    <div class="activity-row" style="border-bottom:none;"><div class="act-status" style="background:#ef4444;"></div><div style="flex:1;font-size:13px;font-weight:600;">Игорь В.</div><div style="font-size:12px;color:var(--sub);">не заходил 11 дней</div><button class="btn btn-sm btn-outline" onclick="showToast('Игорю В. отправлено сообщение: «Привет! Всё хорошо? Если что-то пропустил — расскажу»')">Узнать как дела</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- СОЗДАТЬ ДЗ (ПРЕПОДАВАТЕЛЬ) -->
+<div class="overlay" id="hw-create-overlay" onclick="closeOverlay('hw-create-overlay')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">📝 Опубликовать ДЗ к паре</div>
+    <div class="field"><label>Группа</label>
+      <select id="hw-group"><option>ИВТ-231</option><option>ИВТ-232</option><option>ИВТ-230</option></select>
+    </div>
+    <div class="field"><label>День</label>
+      <select id="hw-day" onchange="populateHwLessons(this.value)"></select>
+    </div>
+    <div class="field"><label>Пара</label>
+      <select id="hw-lesson"></select>
+    </div>
+    <div class="field"><label>Задание</label>
+      <input type="text" id="hw-text" placeholder="Решить задачи №12–18, стр. 45">
+    </div>
+    <div class="field"><label>Срок сдачи</label>
+      <input type="text" id="hw-deadline" placeholder="23 июня">
+    </div>
+    <button class="btn btn-primary btn-full" onclick="publishHomework()">Опубликовать всей группе</button>
+  </div>
+</div>
+
+<!-- ДЕТАЛИ ДЗ -->
+<div class="overlay" id="hw-detail-overlay" onclick="closeOverlay('hw-detail-overlay')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="hw-detail-title">📝 Домашнее задание</div>
+    <div style="font-size:14px;line-height:1.6;margin-bottom:10px;" id="hw-detail-text"></div>
+    <div style="font-size:12px;color:var(--sub);margin-bottom:14px;" id="hw-detail-deadline"></div>
+    <div id="hw-detail-progress" style="display:none;margin-bottom:14px;">
+      <div class="progress-track"><div class="progress-fill" style="width:68%;"></div></div>
+      <div style="font-size:12px;color:var(--sub);margin-top:6px;">Сдали 19 из 28 студентов</div>
+    </div>
+    <button class="btn btn-primary btn-full" id="hw-detail-action"></button>
+  </div>
+</div>
+
+
+<script>
+const SCHED = {
+  0:[{t:'09:00',n:'Матанализ',p:'Проф. Смирнов А.В.',r:'Ауд. 107',c:'#1DB954'},{t:'13:00',n:'История',p:'Доц. Белова Т.А.',r:'Ауд. 415',c:'#f97316'}],
+  1:[{t:'10:30',n:'Физика',p:'Доц. Козлова М.Н.',r:'Ауд. 212',c:'#0ea5e9'},{t:'14:00',n:'Английский',p:'Ст. пр. Новикова Е.В.',r:'Ауд. 118',c:'#ec4899'}],
+  2:[{t:'09:00',n:'Программирование',p:'Проф. Петров И.С.',r:'Ауд. 301',c:'#8b5cf6'},{t:'11:30',n:'Матанализ',p:'Проф. Смирнов А.В.',r:'Ауд. 107',c:'#1DB954'},{t:'14:00',n:'Физика',p:'Доц. Козлова М.Н.',r:'Ауд. 212',c:'#0ea5e9'}],
+  3:[{t:'10:30',n:'Матанализ (сем.)',p:'Проф. Смирнов А.В.',r:'Ауд. 107',c:'#1DB954'},{t:'13:00',n:'Программирование',p:'Проф. Петров И.С.',r:'Ауд. 301',c:'#8b5cf6'}],
+  4:[{t:'09:00',n:'Физика',p:'Доц. Козлова М.Н.',r:'Ауд. 214',c:'#0ea5e9'},{t:'12:00',n:'Английский',p:'Ст. пр. Новикова Е.В.',r:'Ауд. 118',c:'#ec4899'},{t:'14:30',n:'История (сем.)',p:'Доц. Белова Т.А.',r:'Ауд. 415',c:'#f97316'}],
+  5:[],6:[]
+};
+const DAYS=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const DATES=[9,10,11,12,13,14,15];
+let activeDayIdx=2, isDark=false, isStarosta=false, chatName='', chatColor='';
+let msgs={};
+let streakCount=6, quizAnswered=false, streakClaimedToday=false;
+let myPoints=1240;
+const GROUP_STUDENTS=[
+  {n:'Дарья М.',i:'ДМ',c:'#8b5cf6'},{n:'Артём С.',i:'АС',c:'#0ea5e9'},{n:'Катя Л.',i:'КЛ',c:'#ec4899'},
+  {n:'Никита Д.',i:'НД',c:'#10b981'},{n:'Алина А.',i:'АА',c:'#f59e0b'},{n:'Пётр Р.',i:'ПР',c:'#6366f1'},
+  {n:'Олег П.',i:'ОП',c:'#ef4444'},{n:'Светлана Р.',i:'СР',c:'#14b8a6'},{n:'Игорь В.',i:'ИВ',c:'#a855f7'},
+  {n:'Мария К.',i:'МК',c:'#f97316'},{n:'Денис Т.',i:'ДТ',c:'#0d9488'},{n:'Юлия Н.',i:'ЮН',c:'#db2777'}
+];
+let attendancePresent=new Set();
+let isTeacher=false;
+let hwDone=new Set();
+let HW={
+  0:{0:{text:'Решить задачи №12–18 из учебника, готовиться к контрольной',deadline:'23 июн',points:10,sub:19,total:28}},
+  2:{0:{text:'Лабораторная №4: алгоритмы сортировки, сдать в Moodle',deadline:'24 июн',points:15,sub:11,total:28}},
+  4:{2:{text:'Эссе на 2 страницы: «Реформы Александра II»',deadline:'27 июн',points:10,sub:6,total:28}}
+};
+
+function initWeek(){
+  const ws=document.getElementById('week-scroll');
+  ws.innerHTML=DAYS.map((d,i)=>`<div class="day-chip${i===2?' active':''}" onclick="switchDay(${i},this)"><div class="dn">${d}</div><div class="dd">${DATES[i]}</div></div>`).join('');
+}
+function switchDay(i,el){
+  document.querySelectorAll('.day-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  activeDayIdx=i;
+  renderSched();
+}
+function renderSched(){
+  const ls=SCHED[activeDayIdx]||[];
+  const b=document.getElementById('sched-body');
+  if(!ls.length){b.innerHTML='<div style="text-align:center;padding:48px 20px;color:var(--sub);font-size:15px;">🎉 Выходной!</div>';renderHwList();return;}
+  b.innerHTML='<div style="padding:8px 14px 4px;">'+ls.map((l,i)=>{
+    const hw=(HW[activeDayIdx]||{})[i];
+    const key=activeDayIdx+'-'+i;
+    const done=hwDone.has(key);
+    const hwHtml=hw?`<div class="hw-chip${done?' done':''}" onclick="event.stopPropagation();openHwDetail(${activeDayIdx},${i})">📝 ДЗ${done?' ✓ выполнено':''}: ${hw.text.length>38?hw.text.slice(0,38)+'…':hw.text} · до ${hw.deadline}</div>`:'';
+    return `
+    <div class="lesson-row">
+      <div class="l-time">${l.t}</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:0;margin-right:10px;"><div class="l-dot" style="background:${l.c};"></div>${i<ls.length-1?'<div style="width:2px;background:var(--border);flex:1;min-height:28px;margin:3px 0;"></div>':''}</div>
+      <div class="l-body"><div class="l-name">${l.n}</div><div class="l-meta">${l.p} · ${l.r}</div>${hwHtml}</div>
+    </div>`;
+  }).join('')+'</div>';
+  renderHwList();
+}
+
+function renderHwList(){
+  const list=document.getElementById('hw-list'), label=document.getElementById('hw-list-label');
+  if(!list)return;
+  let items=[];
+  Object.keys(HW).forEach(d=>Object.keys(HW[d]).forEach(li=>items.push({day:+d,lesson:+li,hw:HW[d][li],l:SCHED[d][li]})));
+  if(!items.length){list.innerHTML='';label.style.display='none';return;}
+  label.style.display='block';
+  list.innerHTML=items.map(it=>{
+    const key=it.day+'-'+it.lesson, done=hwDone.has(key);
+    return `<div class="exam-row" onclick="openHwDetail(${it.day},${it.lesson})">
+      <div class="ex-date" style="background:${done?'rgba(34,197,94,.15)':'var(--glow)'};"><div style="font-size:19px;">${done?'✅':'📝'}</div></div>
+      <div style="flex:1;"><div style="font-size:14px;font-weight:600;">${it.l.n} · ${DAYS[it.day]}</div><div style="font-size:12px;color:var(--sub);">${it.hw.text.length>42?it.hw.text.slice(0,42)+'…':it.hw.text}</div></div>
+      <span class="badge ${done?'bg-green':'bg-amber'}">${done?'Готово':'до '+it.hw.deadline}</span>
+    </div>`;
+  }).join('');
+}
+
+function openHwCreate(){
+  const ds=document.getElementById('hw-day');
+  ds.innerHTML=DAYS.map((d,i)=>`<option value="${i}">${d} (${DATES[i]})</option>`).join('');
+  populateHwLessons(0);
+  openOverlay('hw-create-overlay');
+}
+function populateHwLessons(dayIdx){
+  dayIdx=parseInt(dayIdx);
+  const ls=SCHED[dayIdx]||[];
+  const sel=document.getElementById('hw-lesson');
+  sel.innerHTML=ls.length?ls.map((l,i)=>`<option value="${i}">${l.t} · ${l.n}</option>`).join(''):'<option value="">Нет пар в этот день</option>';
+}
+function publishHomework(){
+  const day=parseInt(document.getElementById('hw-day').value);
+  const lesson=document.getElementById('hw-lesson').value;
+  const text=document.getElementById('hw-text').value.trim();
+  const deadline=document.getElementById('hw-deadline').value.trim();
+  if(lesson===''){showToast('В этот день нет пар — выберите другой');return;}
+  if(!text){showToast('Введите текст задания');return;}
+  if(!HW[day])HW[day]={};
+  HW[day][lesson]={text,deadline:deadline||'без срока',points:10,sub:0,total:28};
+  showToast('📝 ДЗ опубликовано — появится в расписании у группы '+(document.getElementById('hw-group').value));
+  document.getElementById('hw-text').value='';document.getElementById('hw-deadline').value='';
+  closeOverlay('hw-create-overlay');
+  renderTeacherHwList();
+  if(day===activeDayIdx)renderSched();else renderHwList();
+}
+function openHwDetail(day,lesson){
+  const hw=(HW[day]||{})[lesson];
+  if(!hw)return;
+  const l=SCHED[day][lesson];
+  document.getElementById('hw-detail-title').textContent='📝 '+l.n+' · '+DAYS[day]+', '+l.t;
+  document.getElementById('hw-detail-text').textContent=hw.text;
+  document.getElementById('hw-detail-deadline').textContent='Сдать до: '+hw.deadline;
+  const key=day+'-'+lesson;
+  const btn=document.getElementById('hw-detail-action');
+  const prog=document.getElementById('hw-detail-progress');
+  if(isTeacher){
+    prog.style.display='block';
+    prog.querySelector('.progress-fill').style.width=Math.round(100*hw.sub/hw.total)+'%';
+    prog.querySelector('div:last-child').textContent='Сдали '+hw.sub+' из '+hw.total+' студентов';
+    btn.textContent='🔔 Напомнить, кто не сдал';
+    btn.onclick=()=>{showToast('Напоминание отправлено студентам, которые не сдали');};
+  } else {
+    prog.style.display='none';
+    const done=hwDone.has(key);
+    btn.textContent=done?'✅ Уже отмечено выполненным':'Отметить выполненным (+'+hw.points+' баллов)';
+    btn.onclick=()=>{
+      if(hwDone.has(key)){closeOverlay('hw-detail-overlay');return;}
+      hwDone.add(key);myPoints+=hw.points;
+      showToast('+'+hw.points+' баллов! ДЗ отмечено выполненным 🎉');
+      closeOverlay('hw-detail-overlay');renderSched();
+    };
+  }
+  openOverlay('hw-detail-overlay');
+}
+function renderTeacherHwList(){
+  const c=document.getElementById('teacher-hw-list');
+  if(!c)return;
+  let items=[];
+  Object.keys(HW).forEach(d=>Object.keys(HW[d]).forEach(li=>items.push({day:+d,lesson:+li,hw:HW[d][li],l:SCHED[d][li]})));
+  c.innerHTML=items.map(it=>{
+    const pct=Math.round(100*it.hw.sub/it.hw.total);
+    return `<div class="mk-card" onclick="openHwDetail(${it.day},${it.lesson})">
+      <div class="mk-ico" style="background:#d1fae5;">📐</div>
+      <div style="flex:1;"><div style="font-size:14px;font-weight:600;">${it.l.n} · ${DAYS[it.day]} ${it.l.t}</div><div style="font-size:12px;color:var(--sub);">Сдали ${it.hw.sub} из ${it.hw.total} · до ${it.hw.deadline}</div></div>
+      <span class="badge ${pct>=60?'bg-green':'bg-amber'}">${pct}%</span>
+    </div>`;
+  }).join('');
+}
+
+
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const p=document.getElementById('page-'+name);
+  if(p)p.classList.add('active');
+  const n=document.getElementById('nav-'+name);
+  if(n)n.classList.add('active');
+  if(name==='schedule'){initWeek();renderSched();}
+}
+function openRatingPage(){showPage('rating');}
+
+function switchLoginTab(el,show){
+  document.querySelectorAll('.login-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('login-in').style.display=show==='login-in'?'block':'none';
+  document.getElementById('login-up').style.display=show==='login-up'?'block':'none';
+}
+
+function doSocialLogin(){showToast('Открываем Google OAuth...');setTimeout(()=>{document.getElementById('reg-name').value='Александра Иванова';doRegister();},600);}
+
+function doLogin(){
+  const e=document.getElementById('email-in').value;
+  if(!e){showToast('Введите email');return;}
+  applyLogin('Александра Иванова','МГУ им. Ломоносова','student','ИВТ-231');
+}
+function doRegister(){
+  const name=document.getElementById('reg-name').value||'Студент';
+  const uni=document.getElementById('reg-uni').value;
+  const role=document.getElementById('reg-role').value;
+  const group=document.getElementById('reg-group').value||'ИВТ-231';
+  applyLogin(name,uni,role,group);
+}
+function applyLogin(name,uni,role,group){
+  isStarosta=role==='starosta';
+  isTeacher=role==='teacher';
+  const initials=name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('topbar-av').textContent=initials;
+  document.getElementById('prof-av-big').textContent=initials;
+  document.getElementById('topbar-ring').querySelector('.story-ring-inner').textContent=initials;
+  document.getElementById('prof-pname').textContent=name;
+  document.getElementById('prof-uni').textContent=uni+' · '+(isTeacher?'Преподаватель':group+' · 2 курс');
+  document.getElementById('rank-my-av').textContent=initials;
+  document.getElementById('rank-my-name').textContent='Ты · '+name.split(' ')[0]+' '+name.split(' ')[1][0]+'.';
+  const rb=document.getElementById('prof-role-badge');
+  rb.textContent=role==='starosta'?'👑 Михаил (Я — Старосте)':role==='teacher'?'🎓 Преподаватель':'Студент';
+  rb.className='badge '+(role==='starosta'?'bg-amber':role==='teacher'?'bg-green':'bg-gray');
+  document.getElementById('msg-starosta').style.display=isStarosta?'block':'none';
+  document.getElementById('msg-teacher').style.display=isTeacher?'block':'none';
+  document.getElementById('login-page').classList.remove('visible');
+  document.getElementById('app').style.display='flex';
+  initWeek();renderSched();renderTeacherHwList();
+  showPage('feed');
+}
+function doLogout(){
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-page').classList.add('visible');
+}
+
+function toggleTheme(){
+  isDark=!isDark;
+  document.body.setAttribute('data-theme',isDark?'dark':'');
+  document.getElementById('theme-chk').checked=isDark;
+  showToast(isDark?'Тёмная тема включена':'Светлая тема включена');
+}
+
+function likePost(el){
+  el.classList.toggle('liked');
+  const s=el.querySelector('span');
+  s.textContent=parseInt(s.textContent)+(el.classList.contains('liked')?1:-1);
+  if(el.classList.contains('liked'))showToast('❤️ +1 балл к рейтингу');
+}
+
+function openExamSheet(n,d,r,t,days){
+  document.getElementById('exam-title').textContent=n;
+  document.getElementById('exam-date').textContent=d+' 2025';
+  document.getElementById('exam-room').textContent=r;
+  document.getElementById('exam-teacher').textContent=t;
+  openOverlay('exam-overlay');
+}
+
+function openComments(){openOverlay('comments-overlay');}
+function openPremModal(){openOverlay('prem-overlay');}
+function openTodoModal(){openOverlay('todo-overlay');}
+
+/* ── FEED / EXPLORE / RATING TABS ── */
+function switchExploreTab(name,el){
+  document.querySelectorAll('#ex-tab-btn-people,#ex-tab-btn-market,#ex-tab-btn-board').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('search-results').style.display=name==='people'?'block':'none';
+  document.getElementById('ex-tab-market').style.display=name==='market'?'block':'none';
+  document.getElementById('ex-tab-board').style.display=name==='board'?'block':'none';
+}
+function switchRankTab(name,el){
+  document.querySelectorAll('#rank-tab-btn-stream,#rank-tab-btn-group').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('rank-tab-stream').style.display=name==='stream'?'block':'none';
+  document.getElementById('rank-tab-group').style.display=name==='group'?'block':'none';
+}
+
+/* ── STREAK / DAILY QUIZ ── */
+function openStreak(){
+  const row=document.getElementById('streak-days-row');
+  row.innerHTML=DAYS.map((d,i)=>`<div class="streak-day${i<streakCount?' done':''}${i===streakCount?' today':''}">${d}</div>`).join('');
+  openOverlay('streak-overlay');
+}
+function answerQuiz(el,correct){
+  if(quizAnswered)return;
+  quizAnswered=true;
+  document.querySelectorAll('#quiz-opts .quiz-opt').forEach(o=>o.style.pointerEvents='none');
+  el.classList.add(correct?'correct':'wrong');
+  if(correct){myPoints+=15;showToast('✅ Верно! +15 баллов');}
+  else{showToast('❌ Self-attention — правильный ответ. +2 балла за попытку');myPoints+=2;}
+}
+function claimStreak(){
+  if(streakClaimedToday){showToast('Бонус за сегодня уже забран!');return;}
+  streakClaimedToday=true;
+  streakCount++;
+  const bonus=streakCount%7===0?40:10;
+  myPoints+=bonus;
+  document.getElementById('streak-title-txt').textContent='Стрик: '+streakCount+' дней подряд';
+  showToast('🔥 +'+bonus+' баллов! Стрик: '+streakCount+' дней');
+  closeOverlay('streak-overlay');
+}
+
+/* ── STAROSTA: ПЕРЕКЛИЧКА ── */
+function openAttendance(){
+  attendancePresent.clear();
+  const g=document.getElementById('att-grid');
+  g.innerHTML=GROUP_STUDENTS.map((s,i)=>`
+    <div class="att-cell" id="att-cell-${i}" onclick="toggleAttendance(${i})">
+      <div class="att-av" style="background:${s.c};">${s.i}</div>
+      <div class="att-name">${s.n.split(' ')[0]}</div>
+    </div>`).join('');
+  document.getElementById('att-count').textContent='0';
+  openOverlay('attendance-overlay');
+}
+function toggleAttendance(i){
+  const cell=document.getElementById('att-cell-'+i);
+  cell.classList.toggle('present');
+  if(cell.classList.contains('present'))attendancePresent.add(i);else attendancePresent.delete(i);
+  document.getElementById('att-count').textContent=attendancePresent.size;
+}
+function submitAttendance(){
+  showToast('📤 Отчёт по посещаемости ('+attendancePresent.size+'/12) отправлен в деканат');
+  closeOverlay('attendance-overlay');
+}
+
+/* ── STAROSTA: СБОР ДЕНЕГ ── */
+function openCollect(){openOverlay('collect-overlay');}
+function createCollection(){
+  const name=document.getElementById('collect-name').value;
+  if(!name){showToast('Укажите, на что собираем');return;}
+  showToast('💰 Сбор «'+name+'» создан и разослан группе!');
+  document.getElementById('collect-name').value='';
+  document.getElementById('collect-amount').value='';
+}
+
+/* ── STAROSTA: ГОЛОСОВАНИЕ ── */
+function openPoll(){openOverlay('poll-overlay');}
+function votePoll(el){
+  document.querySelectorAll('#poll-overlay .poll-opt').forEach(o=>o.style.pointerEvents='none');
+  el.style.outline='2px solid var(--g1)';
+  showToast('Голос учтён!');
+}
+function createPoll(){
+  const q=document.getElementById('poll-question').value;
+  if(!q){showToast('Введите вопрос для опроса');return;}
+  showToast('🗳️ Опрос «'+q+'» запущен для всей группы!');
+  document.getElementById('poll-question').value='';
+}
+
+/* ── STAROSTA: АКТИВНОСТЬ / ШАБЛОНЫ ── */
+function openActivity(){openOverlay('activity-overlay');}
+function useTemplate(name){
+  showToast('Шаблон «'+name+'» подставлен в рассылку — отредактируй и отправь');
+}
+function sendBroadcast(){
+  showToast('📢 Рассылка отправлена всей группе (28 чел.)');
+}
+
+function addComment(){
+  const inp=document.getElementById('comment-input');
+  if(!inp.value.trim())return;
+  if(/мат|хрен|блин|дура|идиот/i.test(inp.value)){showToast('⚠️ Автомодерация: сообщение заблокировано');inp.value='';return;}
+  const cl=document.getElementById('comments-list');
+  cl.innerHTML+=`<div style="display:flex;gap:10px;margin-bottom:14px;"><div style="width:36px;height:36px;border-radius:50%;background:var(--g1);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;">${document.getElementById('prof-av-big').textContent}</div><div><div style="font-size:13px;font-weight:600;">${document.getElementById('prof-pname').textContent}</div><div style="font-size:13px;margin-top:3px;">${inp.value}</div></div></div>`;
+  inp.value='';showToast('+3 балла к рейтингу!');
+}
+
+function addTodo(){
+  const inp=document.getElementById('todo-input');
+  if(!inp.value.trim())return;
+  const tl=document.getElementById('todo-list');
+  tl.innerHTML+=`<div class="todo-item"><div class="todo-check" onclick="toggleTodo(this)"></div><div class="todo-text">${inp.value}</div><div style="font-size:11px;color:var(--sub);">без срока</div></div>`;
+  inp.value='';showToast('Задача добавлена!');
+}
+function toggleTodo(el){
+  el.classList.toggle('done');
+  const txt=el.nextElementSibling;
+  txt.classList.toggle('done');
+  el.textContent=el.classList.contains('done')?'✓':'';
+}
+
+function openStory(name){
+  const stories={'Михаил К.':'👑 Михаил К. — Михаил (Я — Старосте)\n\n📢 Напоминаю: в пятницу семинар в 214!\nВсем взять лабораторные журналы.',
+    'Дарья М.':'✦ Дарья М.\n\n📚 Закинула конспект по рядам Фурье в профиль. Готовимся к сессии!',
+    'Артём С.':'Артём С.\n\n🤖 Кто на ML-кружок в четверг?\nАуд. 305, 18:00. Будет огонь!',
+    'Катя Л.':'Катя Л.\n\n☕ Кофепаузу никто не отменял\nДержитесь, осталось 5 дней до сессии!',
+    'ИВТ-231':'🏫 Группа ИВТ-231\n\n📊 Рейтинг активности этой недели:\n1. Алина А. 2. Артём С. 3. Дарья М.'};
+  document.getElementById('story-content').style.whiteSpace='pre-line';
+  document.getElementById('story-content').textContent=stories[name]||'История пуста';
+  openOverlay('story-overlay');
+}
+
+function openChat(name,initials,color){
+  chatName=name;chatColor=color;
+  document.getElementById('cw-name').textContent=name;
+  const av=document.getElementById('cw-av');
+  av.textContent=initials;av.style.background=color;
+  if(!msgs[name])msgs[name]=[{out:false,text:'Привет! 👋'},{out:false,text:'Как дела с подготовкой к сессии?'}];
+  renderMsgs();
+  document.getElementById('chat-window').classList.add('open');
+}
+function closeChat(){document.getElementById('chat-window').classList.remove('open');}
+function renderMsgs(){
+  const c=document.getElementById('cw-msgs');
+  c.innerHTML=msgs[chatName].map(m=>`<div class="msg ${m.out?'msg-out':'msg-in'}">${m.text}<div class="msg-time">${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2,'0')}</div></div>`).join('');
+  c.scrollTop=c.scrollHeight;
+}
+function sendMsg(){
+  const inp=document.getElementById('cw-input');
+  if(!inp.value.trim())return;
+  if(/политика|выборы|митинг/i.test(inp.value)){showToast('⚠️ Политический контент заблокирован автомодерацией');inp.value='';return;}
+  msgs[chatName].push({out:true,text:inp.value});
+  inp.value='';renderMsgs();
+  setTimeout(()=>{msgs[chatName].push({out:false,text:'Понял, спасибо! 👍'});renderMsgs();},800);
+}
+
+function doSearch(q){
+  if(!q){document.getElementById('search-results').style.display='block';return;}
+  showToast('Ищем «'+q+'»...');
+}
+
+function openUserProfile(name,sub){showToast('Профиль: '+name+'\n'+sub);}
+
+function openOverlay(id){document.getElementById(id).classList.add('open');}
+function closeOverlay(id){document.getElementById(id).classList.remove('open');}
+
+let toastT;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('open'));closeChat();}});
+</script>
+</body>
+</html>
